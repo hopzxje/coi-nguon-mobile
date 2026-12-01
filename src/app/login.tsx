@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/AuthContext';
+import { cloudConfigured } from '@/auth/supabase';
 import { colors, spacing } from '@/ui/theme';
 
 export default function LoginScreen() {
@@ -14,6 +15,7 @@ export default function LoginScreen() {
   const [error, setError] = useState('');
 
   async function submit() {
+    if (!cloudConfigured) { setError('Ứng dụng chưa được kết nối Supabase. Hãy kiểm tra cấu hình môi trường.'); return; }
     if (!username.trim() || !password) { setError('Hãy nhập tên đăng nhập hoặc email và mật khẩu.'); return; }
     setBusy(true); setError('');
     try { await signIn(username, password); }
@@ -26,7 +28,8 @@ export default function LoginScreen() {
       <View style={styles.mark}><Ionicons name="leaf-outline" size={30} color={colors.white} /></View>
       <Text style={styles.kicker}>CỘI NGUỒN · DÒNG HỌ</Text>
       <Text style={styles.title}>Đăng nhập</Text>
-      <Text style={styles.description}>Xem phả hệ của dòng họ bằng tài khoản admin đã cấp cho bạn.</Text>
+      <Text style={styles.description}>Đăng nhập bằng tài khoản admin của dòng họ đã cấp cho bạn.</Text>
+      {!cloudConfigured && <Text style={styles.error}>Ứng dụng chưa được kết nối Supabase. Hãy kiểm tra cấu hình môi trường.</Text>}
       <View style={styles.card}>
         <Text style={styles.label}>TÊN ĐĂNG NHẬP HOẶC EMAIL ADMIN</Text>
         <TextInput value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} textContentType="username" placeholder="Ví dụ: nguyenvanminh1985" placeholderTextColor={colors.muted} style={styles.input} accessibilityLabel="Tên đăng nhập hoặc email admin" />

@@ -37,9 +37,13 @@ function AppStack() {
     </Stack>;
   }
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-    <Stack.Screen name="(tabs)" />
-    <Stack.Screen name="person/[id]" />
-    <Stack.Screen name="person/form" options={{ presentation: 'modal' }} />
-    <Stack.Protected guard={false}><Stack.Screen name="login" /><Stack.Screen name="change-password" /><Stack.Screen name="account-pending" /></Stack.Protected>
+    <Stack.Screen name="login" />
+    <Stack.Protected guard={false}>
+      <Stack.Screen name="(tabs)" />
+      <Stack.Screen name="person/[id]" />
+      <Stack.Screen name="person/form" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="change-password" />
+      <Stack.Screen name="account-pending" />
+    </Stack.Protected>
   </Stack>;
 }
