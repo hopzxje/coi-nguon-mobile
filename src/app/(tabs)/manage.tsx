@@ -26,7 +26,7 @@ export default function ManageScreen() {
         {recent.length ? recent.map((person) => <Pressable key={person.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/person/[id]', params: { id: person.id } })} style={styles.row}>
           <View style={styles.avatar}><Text style={styles.avatarText}>{person.name.trim().charAt(0).toUpperCase()}</Text></View>
           <View style={styles.rowInfo}><Text style={styles.name}>{person.name}</Text><Text style={styles.meta}>{person.inClan ? 'Người trong họ' : 'Người phối ngẫu'}{person.birthYear ? ` · ${person.birthYear}` : ''}</Text></View>
-          
+
         </Pressable>) : <Text style={styles.empty}>Chưa có hồ sơ nào. Hãy thêm người đầu tiên vào phả hệ.</Text>}
       </View>
     </ScrollView>

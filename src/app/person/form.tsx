@@ -97,7 +97,7 @@ export default function PersonFormScreen() {
         <Pressable accessibilityRole="button" accessibilityLabel="Chọn ảnh hồ sơ" disabled={cloud} onPress={choosePhoto} style={styles.photoPicker}>
           {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} /> : <View style={styles.photoPlaceholder}><Text style={{ color: colors.leaf, fontWeight: '700' }}>Ảnh</Text></View>}
           <View style={{ flex: 1 }}><Text style={styles.photoTitle}>{cloud ? 'Ảnh hồ sơ chưa đồng bộ' : photoUri ? 'Đổi ảnh chân dung' : 'Thêm ảnh chân dung'}</Text><Text style={styles.photoHint}>{cloud ? 'Sẽ bổ sung ảnh dùng chung sau' : 'Chọn ảnh từ thư viện điện thoại'}</Text></View>
-          
+
         </Pressable>
 
         <Field label="HỌ VÀ TÊN *" value={name} onChangeText={setName} placeholder="Ví dụ: Nguyễn Văn An" autoCapitalize="words" />
