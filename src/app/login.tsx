@@ -39,7 +39,6 @@ export default function LoginScreen() {
         <View style={styles.main}>
           <View style={styles.card}>
             <Text style={styles.title}>Đăng nhập</Text>
-            <Text style={styles.description}>Sử dụng tài khoản được cấp để xem gia phả.</Text>
             <Text style={styles.label}>TÊN ĐĂNG NHẬP HOẶC EMAIL</Text>
             <View style={[styles.field, focused === 'username' && styles.fieldFocused]}>
               <Ionicons name="person-outline" size={19} color={focused === 'username' ? colors.forest : colors.muted} />
@@ -54,7 +53,7 @@ export default function LoginScreen() {
             {!!error && <Text style={styles.error}>{error}</Text>}
             {!cloudConfigured && !error && <Text style={styles.error}>Ứng dụng chưa được kết nối Supabase. Hãy kiểm tra cấu hình môi trường.</Text>}
             <Pressable accessibilityRole="button" accessibilityState={{ disabled: busy || !cloudConfigured }} disabled={busy || !cloudConfigured} onPress={submit} style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, !cloudConfigured && styles.buttonDisabled]}>
-              {busy ? <ActivityIndicator color={colors.white} /> : <><Text style={styles.buttonText}>Đăng nhập</Text><Ionicons name="arrow-forward" size={19} color={colors.white} /></>}
+              {busy ? <ActivityIndicator color={colors.white} /> : <Text style={styles.buttonText}>Đăng nhập</Text>}
             </Pressable>
           </View>
           <Text style={styles.note}>Chưa có tài khoản? Liên hệ admin của dòng họ.</Text>
@@ -78,8 +77,7 @@ const styles = StyleSheet.create({
   brandDescription: { color: '#D1DDD3', fontSize: 13, lineHeight: 19, marginTop: 5 },
   main: { width: '100%', maxWidth: 460, alignSelf: 'center', paddingHorizontal: spacing.page, marginTop: -28, paddingBottom: 30 },
   card: { backgroundColor: colors.paper, borderRadius: 23, borderWidth: 1, borderColor: colors.line, padding: 21 },
-  title: { color: colors.ink, fontSize: 25, fontWeight: '800', letterSpacing: -.4 },
-  description: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 5, marginBottom: 24 },
+  title: { color: colors.ink, fontSize: 25, fontWeight: '800', letterSpacing: -.4, marginBottom: 24 },
   label: { color: colors.leaf, fontSize: 10, fontWeight: '800', letterSpacing: 1.1, marginBottom: 8 },
   field: { minHeight: 54, borderWidth: 1, borderColor: colors.line, borderRadius: 13, backgroundColor: colors.background, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, marginBottom: 20 },
   fieldFocused: { borderColor: colors.leaf, backgroundColor: colors.paper },
