@@ -18,7 +18,8 @@ export default function PersonScreen() {
   const otherParent = data.people.find((item) => item.id === person.otherParentId) ?? (possibleOtherParents.length === 1 ? possibleOtherParents[0] : undefined);
   const spouseTarget = data.people.find((item) => item.id === person.spouseOfId);
   const spouses = person.inClan ? data.people.filter((item) => item.spouseOfId === person.id) : spouseTarget ? [spouseTarget] : [];
-  const children = data.people.filter((item) => item.lineageParentId === person.id || item.otherParentId === person.id || (!person.inClan && spouseTarget && item.lineageParentId === spouseTarget.id && data.people.filter((candidate) => candidate.spouseOfId === spouseTarget.id).length === 1));
+  const showsChildren = person.inClan ? person.gender === 'male' : spouseTarget?.gender === 'male';
+  const children = showsChildren ? data.people.filter((item) => item.lineageParentId === person.id || item.otherParentId === person.id || (!person.inClan && spouseTarget && item.lineageParentId === spouseTarget.id && data.people.filter((candidate) => candidate.spouseOfId === spouseTarget.id).length === 1)) : [];
   const siblings = parent ? data.people.filter((item) => item.lineageParentId === parent.id && item.id !== person.id) : [];
   const generation = person.inClan ? generationOf(person, data.people) : spouseTarget ? generationOf(spouseTarget, data.people) : 0;
 
@@ -46,8 +47,8 @@ export default function PersonScreen() {
           {parent || otherParent ? <>{parent && <Relative person={parent} />}{otherParent && <Relative person={otherParent} />}</> : <Text style={styles.relEmpty}>Chưa ghi nhận</Text>}
           <View style={styles.divider} /><Text style={styles.relLabel}>PHỐI NGẪU</Text>
           {spouses.length ? spouses.map((item) => <Relative key={item.id} person={item} />) : <Text style={styles.relEmpty}>Chưa ghi nhận</Text>}
-          <View style={styles.divider} /><Text style={styles.relLabel}>CON CÁI TRONG DÒNG HỌ</Text>
-          {children.length ? children.map((item) => <Relative key={item.id} person={item} />) : <Text style={styles.relEmpty}>Chưa ghi nhận</Text>}
+          {showsChildren && <><View style={styles.divider} /><Text style={styles.relLabel}>CON CÁI TRONG DÒNG HỌ</Text>
+            {children.length ? children.map((item) => <Relative key={item.id} person={item} />) : <Text style={styles.relEmpty}>Chưa ghi nhận</Text>}</>}
         </View>
       </View>
       {person.inClan && <ActionButton label="Mở cây phả hệ" icon="git-network-outline" subtle onPress={() => router.push('/tree')} />}

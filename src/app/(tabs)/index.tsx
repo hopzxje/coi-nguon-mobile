@@ -3,17 +3,18 @@ import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGenealogy } from '@/data/GenealogyContext';
-import { clanMembers, descendantsOf, generationOf, lifeYears } from '@/data/genealogy';
+import { generationOf, lifeYears } from '@/data/genealogy';
+import { buildTreeLayout, chartMembersOf } from '@/data/treeLayout';
 import { ActionButton, Avatar, Eyebrow, SectionTitle } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 
 export default function HomeScreen() {
   const { data, ready, storageError } = useGenealogy();
-  const members = clanMembers(data.people);
+  const members = chartMembersOf(data.people);
   const roots = members.filter((person) => !person.lineageParentId);
   const maxGeneration = Math.max(0, ...members.map((person) => generationOf(person, data.people)));
   const firstRoot = roots[0];
-  const branches = roots.length > 1 ? roots : firstRoot ? members.filter((person) => person.lineageParentId === firstRoot.id) : [];
+  const branches = roots.length > 1 ? roots : firstRoot ? members.filter((person) => person.lineageParentId === firstRoot.id && person.gender === 'male') : [];
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -49,7 +50,7 @@ export default function HomeScreen() {
         {branches.length ? branches.map((person, index) => (
           <Pressable key={person.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/tree', params: { branch: person.id } })} style={styles.branch}>
             <View style={styles.branchNumber}><Text style={styles.branchNumberText}>{String(index + 1).padStart(2, '0')}</Text></View>
-            <View style={{ flex: 1 }}><Text style={styles.branchTitle}>{roots.length > 1 ? 'Nhánh' : 'Chi'} {person.name}</Text><Text style={styles.branchMeta}>{descendantsOf(person.id, data.people).length + 1} người · Từ đời {generationOf(person, data.people)}</Text></View>
+            <View style={{ flex: 1 }}><Text style={styles.branchTitle}>{roots.length > 1 ? 'Nhánh' : 'Chi'} {person.name}</Text><Text style={styles.branchMeta}>{buildTreeLayout(data.people, person.id).memberCount} người · Từ đời {generationOf(person, data.people)}</Text></View>
             <Ionicons name="chevron-forward" size={19} color={colors.muted} />
           </Pressable>
         )) : <Text style={styles.hint}>Thêm con cháu của vị thủy tổ để tạo các chi.</Text>}

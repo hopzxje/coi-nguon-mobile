@@ -14,7 +14,8 @@ Mở Expo Go trên điện thoại và quét mã QR. Máy tính và điện tho�
 ## Bản đầu có gì
 
 - Tổng quan dòng họ: số thành viên, thế hệ, các chi và vị khởi đầu.
-- Cây phả hệ toàn bộ và từng chi, cuộn hai chiều, nút phóng to/thu nhỏ, chạm người để mở hồ sơ.
+- Cây phả hệ toàn bộ hoặc theo từng chi của các nhánh con trai. Chọn một chi để xem cây của chi hoặc lọc theo từng đời. Vợ/chồng đứng ngang hàng; cây dừng ở con gái và chồng của cô ấy.
+- Lịch âm dương Việt Nam: xem hai loại ngày trên cùng lịch tháng, chuyển tháng và xem chi tiết ngày đã chọn.
 - Tìm thành viên theo tên, kể cả tìm không dấu.
 - Hồ sơ với ảnh, năm sinh/mất, quê quán, tiểu sử và quan hệ gia đình.
 - Thêm/sửa người trong họ, người phối ngẫu và cha mẹ.
