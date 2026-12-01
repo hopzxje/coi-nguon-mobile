@@ -25,7 +25,7 @@ function New-AppIcon([string]$name, [int]$size, [bool]$transparent, [single]$til
   $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
   $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
   $graphics.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
-  $graphics.Clear($(if ($transparent) { [System.Drawing.Color]::Transparent } else { $forest }))
+  $graphics.Clear($(if ($transparent) { [System.Drawing.Color]::Transparent } else { $paper }))
 
   if (-not $monochrome) {
     $tileSize = $size * $tileRatio
@@ -57,8 +57,8 @@ function New-AppIcon([string]$name, [int]$size, [bool]$transparent, [single]$til
   $bitmap.Dispose()
 }
 
-New-AppIcon 'icon.png' 1024 $false 0.84 0.35 $false
-New-AppIcon 'favicon.png' 256 $false 0.84 0.35 $false
+New-AppIcon 'icon.png' 1024 $false 1 0.42 $false
+New-AppIcon 'favicon.png' 256 $true 1 0.42 $false
 New-AppIcon 'android-icon-foreground.png' 1024 $true 0.63 0.27 $false
 New-AppIcon 'android-icon-monochrome.png' 1024 $true 0 0.47 $true
 New-AppIcon 'splash-icon.png' 1024 $true 0.63 0.27 $false
