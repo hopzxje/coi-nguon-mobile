@@ -93,7 +93,7 @@ export default function TreeScreen() {
                 style={[styles.node, role === 'spouse' && styles.spouseNode, { left: x * zoom, top: y * zoom, width: NODE_WIDTH * zoom, height: NODE_HEIGHT * zoom, borderRadius: 14 * zoom, padding: 10 * zoom }]}>
                 <View style={[styles.nodeGeneration, role === 'spouse' && styles.spouseBadge, { paddingHorizontal: 7 * zoom, paddingVertical: 3 * zoom, borderRadius: 5 * zoom }]}><Text style={{ color: role === 'spouse' ? colors.gold : colors.leaf, fontSize: Math.max(8, 9 * zoom), fontWeight: '800' }}>{badge}</Text></View>
                 <Text numberOfLines={1} style={{ color: colors.ink, fontSize: Math.max(9, 13 * zoom), fontWeight: '800', marginTop: 6 * zoom }}>{person.name}</Text>
-                <Text numberOfLines={1} style={{ color: colors.muted, fontSize: Math.max(8, 10 * zoom), marginTop: 3 * zoom }}>{person.birthYear || '?'}{person.deathYear ? ` — ${person.deathYear}` : ''}</Text>
+                <Text numberOfLines={1} style={{ color: colors.muted, fontSize: Math.max(8, 10 * zoom), marginTop: 3 * zoom }}>{lifeYears(person)}</Text>
               </Pressable>;
             })}
           </View>

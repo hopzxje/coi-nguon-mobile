@@ -50,7 +50,7 @@ export function descendantsOf(id: string, people: Person[]): Person[] {
 }
 
 export const lifeYears = (person: Person) =>
-  `${person.birthYear || '?'} — ${person.deathYear || '?'}`;
+  person.deathYear ? `${person.birthYear || '?'} — ${person.deathYear}` : person.birthYear || '?';
 
 export function normalizeSearch(value: string) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();

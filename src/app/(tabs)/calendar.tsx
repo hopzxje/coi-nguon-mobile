@@ -61,12 +61,12 @@ export default function CalendarScreen() {
           const date = new Date(year, month, item.day);
           const active = sameDate(date, selected);
           const isToday = sameDate(date, today);
-          const lunarNewMonth = item.lunar.day === 1;
+          const lunarMilestone = item.lunar.day === 1 || item.lunar.day === 15;
           const clanDate = clanDateFor(item.lunar);
           return <Pressable key={item.day} accessibilityRole="button" accessibilityState={{ selected: active }} accessibilityLabel={`${item.day} tháng ${month + 1} dương lịch, ${item.lunar.day} tháng ${item.lunar.month} âm lịch${item.lunar.isLeap ? ' nhuận' : ''}${clanDate ? `, ${clanDate.label}` : ''}`} onPress={() => setSelected(date)} style={[styles.dayCell, clanDate && styles.clanDay, active && styles.daySelected, active && clanDate && styles.clanDaySelected, isToday && !active && styles.dayToday]}>
             {clanDate && <View style={[styles.clanMark, active && styles.clanMarkSelected]} />}
             <Text style={[styles.solarDay, index % 7 === 6 && styles.sunday, active && styles.selectedText]}>{item.day}</Text>
-            <Text style={[styles.lunarDay, lunarNewMonth && styles.lunarFirst, clanDate && styles.clanLunarDay, active && styles.selectedSubtext]}>{lunarNewMonth ? `1/${item.lunar.month}${item.lunar.isLeap ? 'N' : ''}` : item.lunar.day}</Text>
+            <Text style={[styles.lunarDay, lunarMilestone && styles.lunarMilestone, clanDate && styles.clanLunarDay, active && styles.selectedSubtext]}>{lunarMilestone ? `${item.lunar.day}/${item.lunar.month}${item.lunar.isLeap ? 'N' : ''}` : item.lunar.day}</Text>
           </Pressable>;
         })}</View>
         <View style={styles.legend}><View style={styles.legendDot} /><Text style={styles.legendText}>Ngày dương</Text><View style={[styles.legendDot, styles.lunarDot]} /><Text style={styles.legendText}>Ngày âm</Text><View style={[styles.legendDot, styles.clanLegendDot]} /><Text style={styles.legendText}>Rằm họ</Text></View>
@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   clanMark: { position: 'absolute', top: 5, right: 6, width: 5, height: 5, borderRadius: 3, backgroundColor: colors.gold },
   clanMarkSelected: { backgroundColor: colors.white },
   solarDay: { color: colors.ink, fontSize: 16, fontWeight: '800' }, selectedText: { color: colors.white },
-  lunarDay: { color: colors.muted, fontSize: 10, marginTop: 2 }, lunarFirst: { color: colors.gold, fontWeight: '800' }, clanLunarDay: { color: colors.gold, fontWeight: '800' }, selectedSubtext: { color: '#DFE9D7' },
+  lunarDay: { color: colors.muted, fontSize: 10, marginTop: 2 }, lunarMilestone: { color: colors.gold, fontWeight: '800' }, clanLunarDay: { color: colors.gold, fontWeight: '800' }, selectedSubtext: { color: '#DFE9D7' },
   legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 11 },
   legendDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.forest, marginLeft: 5 }, lunarDot: { backgroundColor: colors.muted }, clanLegendDot: { backgroundColor: colors.gold },
   legendText: { color: colors.muted, fontSize: 10 },
