@@ -17,6 +17,8 @@ Mở Expo Go trên điện thoại và quét mã QR. Máy tính và điện tho�
 - Admin đăng nhập bằng email đã tạo trong Supabase và mật khẩu riêng do admin đặt.
 - Mật khẩu nhập lần đầu là năm sinh gồm 4 chữ số; ứng dụng buộc đổi mật khẩu ngay sau khi đăng nhập. Mật khẩu năm sinh dễ đoán, nên admin chỉ cấp riêng cho thành viên và yêu cầu họ đổi ngay.
 - Admin thêm người còn sống để tạo hồ sơ và tài khoản cùng lúc. Chỉ admin sửa gia phả; thành viên xem.
+- Thay đổi gia phả và lịch được đẩy realtime đến thành viên đang mở app. Bảng `clan_state` cần nằm trong publication `supabase_realtime` như `schema.sql`.
+- Mỗi tài khoản có thể gửi yêu cầu xóa trong màn Tài khoản/Cấu hình hệ thống. Admin dòng họ phải xử lý cả tài khoản Auth và dữ liệu cá nhân liên quan trong 30 ngày, rồi xác nhận với người yêu cầu. Bảng `account_deletion_requests` và RLS đã có trong `schema.sql`.
 - `.env.local` chỉ chứa URL và khóa publishable. Không đặt secret hoặc service role key trong ứng dụng.
 
 Khởi tạo Supabase project `aruqfkxzevrmovgmkwwm`:
@@ -27,6 +29,20 @@ Khởi tạo Supabase project `aruqfkxzevrmovgmkwwm`:
 4. Khởi động lại `npx expo start --clear` sau khi đổi `.env.local`.
 
 Ứng dụng chỉ hiển thị gia phả lấy từ Supabase. Dữ liệu từng lưu trên thiết bị trước đây không tự chuyển lên cơ sở dữ liệu chung; cần chuyển riêng nếu muốn giữ lại. Ảnh chân dung cục bộ cũng chưa đồng bộ lên Supabase.
+
+## Chuẩn bị bản phát hành
+
+`app.json` đã có package ID `com.hopzxje.coinguon` cho Android và bundle ID tương ứng cho iOS. `eas.json` có bản `preview` (APK để cài thử) và `production` (bản cho cửa hàng). Cần đăng nhập tài khoản Expo trên máy rồi liên kết dự án EAS trước khi build. Tạo hai biến `EXPO_PUBLIC_SUPABASE_URL` và `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` trong môi trường `preview` và `production` trên EAS; chỉ dùng khóa publishable, tuyệt đối không đưa service role key lên app.
+
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build:configure
+npx eas-cli@latest build --platform android --profile preview
+npx eas-cli@latest build --platform android --profile production
+npx eas-cli@latest build --platform ios --profile production
+```
+
+Để nộp cửa hàng còn cần tài khoản Google Play Console/Apple Developer, cấu hình ký ứng dụng, chính sách quyền riêng tư có URL công khai, URL hướng dẫn xóa tài khoản ngoài app cho Google Play, thông tin Data safety/App Privacy, ảnh chụp màn hình và tài khoản dùng thử để đội duyệt app đăng nhập. Xem [release-readiness.md](docs/release-readiness.md) trước khi gửi duyệt.
 
 ## Bản đầu có gì
 

@@ -15,6 +15,15 @@ export function CloudGenealogyProvider({ children }: { children: React.ReactNode
   const revision = useRef(0);
   const currentData = useRef(data);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const clanId = account?.clan_id;
+  const mustChangePassword = account?.must_change_password;
+
+  const applyGenealogy = useCallback((genealogy: Genealogy, nextRevision: number) => {
+    if (nextRevision < revision.current) return;
+    revision.current = nextRevision;
+    currentData.current = genealogy;
+    setData(genealogy);
+  }, []);
 
   const refresh = useCallback(async () => {
     if (!supabase || !session) { setAccount(null); setReady(true); return; }
@@ -37,16 +46,32 @@ export function CloudGenealogyProvider({ children }: { children: React.ReactNode
       setReady(true);
       return;
     }
-    revision.current = clan.revision;
-    currentData.current = clan.genealogy as Genealogy;
-    setData(clan.genealogy as Genealogy);
+    applyGenealogy(clan.genealogy as Genealogy, Number(clan.revision));
     setReady(true);
-  }, [session]);
+  }, [applyGenealogy, session]);
 
   useEffect(() => {
     if (!authReady) return;
     Promise.resolve().then(refresh).catch(() => { setStorageError('Không kết nối được hệ thống.'); setReady(true); });
   }, [authReady, refresh]);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client || !session || !clanId || mustChangePassword) return;
+    const channel = client.channel(`clan-state-${clanId}`)
+      .on('postgres_changes', {
+        event: 'UPDATE', schema: 'public', table: 'clan_state', filter: `id=eq.${clanId}`,
+      }, (payload) => {
+        const row = payload.new;
+        if (row.id !== clanId || !Array.isArray(row.genealogy?.people) || typeof row.genealogy?.clanName !== 'string') return;
+        const nextRevision = Number(row.revision);
+        if (Number.isFinite(nextRevision)) applyGenealogy(row.genealogy as Genealogy, nextRevision);
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') void refresh().catch(() => {});
+      });
+    return () => { void client.removeChannel(channel); };
+  }, [clanId, mustChangePassword, applyGenealogy, refresh, session]);
 
   const save = useCallback((change: (current: Genealogy) => Genealogy): Promise<void> => {
     const task = queue.current.then(async () => {
@@ -56,13 +81,11 @@ export function CloudGenealogyProvider({ children }: { children: React.ReactNode
         p_clan_id: account.clan_id, p_expected_revision: revision.current, p_genealogy: next,
       });
       if (error) throw new Error(error.message.includes('another device') ? 'Gia phả đã đổi trên thiết bị khác. Hãy tải lại trước khi sửa.' : 'Không lưu được lên hệ thống.');
-      revision.current = Number(nextRevision);
-      currentData.current = next;
-      setData(next);
+      applyGenealogy(next, Number(nextRevision));
     });
     queue.current = task.catch(() => {});
     return task;
-  }, [account]);
+  }, [account, applyGenealogy]);
 
   const value = useMemo<GenealogyContextValue>(() => ({
     data, ready, storageError, cloud: true, account, canEdit: account?.role === 'admin' && !account.must_change_password,

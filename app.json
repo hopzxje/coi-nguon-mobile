@@ -7,9 +7,13 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.hopzxje.coinguon",
+      "buildNumber": "1"
     },
     "android": {
+      "package": "com.hopzxje.coinguon",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#FFFEFA",
         "foregroundImage": "./assets/android-icon-foreground.png",

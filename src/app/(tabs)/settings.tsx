@@ -6,6 +6,7 @@ import { useGenealogy } from '@/data/GenealogyContext';
 import { useAuth } from '@/auth/AuthContext';
 import { ActionButton, SectionTitle } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
+import { DeleteAccountRequest } from '@/ui/DeleteAccountRequest';
 
 export default function SettingsScreen() {
   const { data, updateClan, storageError, account, canEdit, refresh } = useGenealogy();
@@ -42,6 +43,7 @@ export default function SettingsScreen() {
           {!!storageError && <Text style={styles.error}>{storageError}</Text>}
         </View>
       </View>
+      <DeleteAccountRequest />
       <Text style={styles.footer}>CỘI NGUỒN · BẢN ĐẦU TIÊN</Text>
     </ScrollView>
   </SafeAreaView>;

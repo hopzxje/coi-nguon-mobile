@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/AuthContext';
 import { useGenealogy } from '@/data/GenealogyContext';
 import { colors, spacing } from '@/ui/theme';
+import { DeleteAccountRequest } from '@/ui/DeleteAccountRequest';
 
 export default function AccountScreen() {
   const { account, data, cloud, refresh } = useGenealogy();
@@ -33,6 +34,7 @@ export default function AccountScreen() {
           <Ionicons name="log-out-outline" size={20} color={colors.danger} /><Text style={[styles.rowText, { color: colors.danger }]}>Đăng xuất</Text><Ionicons name="chevron-forward" size={17} color={colors.muted} />
         </Pressable>
       </>}
+      {cloud && <DeleteAccountRequest />}
     </ScrollView>
   </SafeAreaView>;
 }

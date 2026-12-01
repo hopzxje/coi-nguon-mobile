@@ -21,8 +21,29 @@ create table if not exists public.accounts (
 
 create index if not exists accounts_clan_id_idx on public.accounts(clan_id);
 
+create table if not exists public.account_deletion_requests (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  clan_id uuid not null references public.clan_state(id) on delete cascade,
+  requested_at timestamptz not null default now()
+);
+
 alter table public.clan_state enable row level security;
 alter table public.accounts enable row level security;
+alter table public.account_deletion_requests enable row level security;
+
+drop policy if exists deletion_request_read_self on public.account_deletion_requests;
+create policy deletion_request_read_self on public.account_deletion_requests
+  for select to authenticated using (user_id = (select auth.uid()));
+
+drop policy if exists deletion_request_insert_self on public.account_deletion_requests;
+create policy deletion_request_insert_self on public.account_deletion_requests
+  for insert to authenticated with check (
+    user_id = (select auth.uid()) and exists (
+      select 1 from public.accounts a
+      where a.user_id = (select auth.uid())
+        and a.clan_id = account_deletion_requests.clan_id
+    )
+  );
 
 drop policy if exists accounts_read_self on public.accounts;
 create policy accounts_read_self on public.accounts
@@ -37,6 +58,20 @@ create policy clan_read_members on public.clan_state
         and a.must_change_password = false
     )
   );
+
+-- Publish clan updates so signed-in members can receive them through Realtime.
+-- The existing SELECT policy still restricts each member to their own clan.
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public' and tablename = 'clan_state'
+  ) then
+    alter publication supabase_realtime add table public.clan_state;
+  end if;
+end;
+$$;
 
 create or replace function public.save_genealogy(
   p_clan_id uuid, p_expected_revision bigint, p_genealogy jsonb
