@@ -10,6 +10,7 @@ import { CalendarEvent } from '@/data/types';
 import { CalendarEventEditor } from '@/ui/CalendarEventEditor';
 import { colors, spacing } from '@/ui/theme';
 import { useReminders } from '@/notifications/ReminderContract';
+import { formatReminderTime, reminderTimeOf } from '@/data/reminderTime';
 
 const weekDays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const fullWeekDays = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
@@ -73,7 +74,7 @@ export default function CalendarScreen() {
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text style={styles.kicker}>CỘI NGUỒN · LỊCH VIỆT</Text>
       <View style={styles.titleRow}><Text style={styles.title}>Lịch âm dương</Text>{canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm sự kiện lịch" onPress={() => openEditor()} style={styles.addButton}><Ionicons name="add" size={22} color={colors.forest} /></Pressable>}</View>
-      <Text style={styles.description}>Theo dõi ngày dương và ngày âm Việt Nam trên cùng một lịch. Vuốt ngang để đổi tháng.</Text>
+      <Text style={styles.description}>Ngày dương và ngày âm Việt Nam trong cùng một lịch.</Text>
 
       <View style={styles.calendarCard} {...monthSwipe.panHandlers}>
         <View style={styles.monthBar}>
@@ -97,7 +98,7 @@ export default function CalendarScreen() {
             {!!dayEvents.length && <View style={[styles.eventDot, active && styles.eventDotSelected]} />}
           </Pressable>;
         })}</View>
-        <View style={styles.legend}><View style={styles.legendDot} /><Text style={styles.legendText}>Ngày dương</Text><View style={[styles.legendDot, styles.lunarDot]} /><Text style={styles.legendText}>Ngày âm</Text><View style={[styles.legendDot, styles.clanLegendDot]} /><Text style={styles.legendText}>Rằm họ</Text><View style={[styles.legendDot, styles.eventLegendDot]} /><Text style={styles.legendText}>Sự kiện</Text></View>
+        <View style={styles.legend}><View style={[styles.legendDot, styles.clanLegendDot]} /><Text style={styles.legendText}>Rằm họ</Text><View style={[styles.legendDot, styles.eventLegendDot]} /><Text style={styles.legendText}>Có sự kiện</Text><Text style={styles.swipeHint}>Vuốt để đổi tháng</Text></View>
       </View>
 
       <View style={styles.detailCard}>
@@ -112,7 +113,7 @@ export default function CalendarScreen() {
           <View style={styles.eventIcon}><Ionicons name="calendar-outline" size={18} color={colors.leaf} /></View>
           <View style={{ flex: 1 }}><Text style={styles.eventTitle}>{event.title}</Text><Text style={styles.eventMeta}>{eventDateLabel(event)}</Text>{!!event.note && <Text style={styles.eventNote}>{event.note}</Text>}</View>
           {canEdit && <Ionicons name="create-outline" size={18} color={colors.muted} />}
-        </Pressable>) : <Text style={styles.noEvents}>Chưa có sự kiện nào trong ngày này.</Text>}
+        </Pressable>) : <Text style={styles.noEvents}>Ngày này chưa có sự kiện.</Text>}
       </View>}
       {canEdit && events.length > 0 && <View style={styles.eventsCard}>
         <Text style={styles.eventsTitle}>Quản lý sự kiện</Text>
@@ -123,7 +124,7 @@ export default function CalendarScreen() {
       </View>}
       {reminders.supported && <View style={styles.reminderCard}>
         <Text style={styles.eventsTitle}>Nhắc lịch dòng họ</Text>
-        <Text style={styles.reminderDescription}>Thông báo lúc 9 giờ sáng, trước rằm họ và sự kiện 1 ngày. Lịch nhắc được cập nhật khi bạn mở app hoặc khi admin sửa lịch trong lúc app đang mở.</Text>
+        <Text style={styles.reminderDescription}>Thông báo lúc {formatReminderTime(reminderTimeOf(data))}, trước rằm họ và sự kiện 1 ngày. Admin đặt giờ trong Cấu hình hệ thống. Lịch nhắc cập nhật khi bạn mở app hoặc khi admin sửa lịch trong lúc app đang mở.</Text>
         {reminders.permissionDenied && <Text style={styles.reminderWarning}>Điện thoại chưa cho phép thông báo. Hãy bật quyền trong cài đặt thiết bị rồi thử lại.</Text>}
         {!!reminders.error && <Text style={styles.reminderWarning}>{reminders.error}</Text>}
         <Pressable accessibilityRole="button" disabled={reminders.busy} onPress={() => void (reminders.enabled && !reminders.permissionDenied ? reminders.disable() : reminders.enable())} style={[styles.reminderButton, reminders.enabled && !reminders.permissionDenied && styles.reminderButtonActive]}>
@@ -138,21 +139,21 @@ export default function CalendarScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: spacing.page, paddingTop: 18, paddingBottom: 32 },
-  kicker: { color: colors.leaf, fontSize: 11, fontWeight: '800', letterSpacing: 1.8 },
-  title: { color: colors.ink, fontSize: 29, fontWeight: '800', letterSpacing: -.7, marginTop: 6 },
+  content: { paddingHorizontal: spacing.page, paddingTop: 20, paddingBottom: 40 },
+  kicker: { color: colors.leaf, fontSize: 11, fontWeight: '800', letterSpacing: 1.6 },
+  title: { color: colors.ink, fontSize: 28, fontWeight: '800', letterSpacing: -.7, marginTop: 7 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  addButton: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.mint },
-  description: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 9, marginBottom: 20 },
-  calendarCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 13 },
-  monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13, paddingHorizontal: 4 },
-  arrow: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
+  addButton: { width: 44, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.mint },
+  description: { color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 7, marginBottom: 22 },
+  calendarCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 10, paddingTop: 14, paddingBottom: 15 },
+  monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, paddingHorizontal: 4 },
+  arrow: { width: 44, height: 44, borderRadius: 13, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
   monthTitleWrap: { alignItems: 'center' }, monthTitle: { color: colors.ink, fontSize: 18, fontWeight: '800' },
   monthSubtitle: { color: colors.leaf, fontSize: 9, fontWeight: '800', letterSpacing: 1.3, marginTop: 3 },
-  weekRow: { flexDirection: 'row', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.line },
+  weekRow: { flexDirection: 'row', paddingBottom: 11, borderBottomWidth: 1, borderBottomColor: colors.line },
   weekLabel: { flex: 1, textAlign: 'center', color: colors.muted, fontSize: 11, fontWeight: '800' }, sunday: { color: colors.danger },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', paddingTop: 5 },
-  dayCell: { width: '14.2857%', height: 54, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', paddingTop: 7 },
+  dayCell: { width: '14.2857%', height: 55, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   daySelected: { backgroundColor: colors.forest }, dayToday: { borderWidth: 1, borderColor: colors.leaf },
   clanDay: { backgroundColor: colors.goldLight, borderWidth: 1, borderColor: colors.gold },
   clanDaySelected: { backgroundColor: colors.gold },
@@ -161,17 +162,17 @@ const styles = StyleSheet.create({
   eventDot: { position: 'absolute', bottom: 3, width: 5, height: 5, borderRadius: 3, backgroundColor: colors.leaf }, eventDotSelected: { backgroundColor: colors.white },
   solarDay: { color: colors.ink, fontSize: 16, fontWeight: '800' }, selectedText: { color: colors.white },
   lunarDay: { color: colors.muted, fontSize: 10, marginTop: 2 }, lunarMilestone: { color: colors.gold, fontWeight: '800' }, clanLunarDay: { color: colors.gold, fontWeight: '800' }, selectedSubtext: { color: '#DFE9D7' },
-  legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 11 },
-  legendDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.forest, marginLeft: 5 }, lunarDot: { backgroundColor: colors.muted }, clanLegendDot: { backgroundColor: colors.gold }, eventLegendDot: { backgroundColor: colors.leaf },
-  legendText: { color: colors.muted, fontSize: 10 },
-  detailCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 18, marginTop: 16 },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 13, paddingHorizontal: 6 },
+  legendDot: { width: 7, height: 7, borderRadius: 4 }, clanLegendDot: { backgroundColor: colors.gold }, eventLegendDot: { backgroundColor: colors.leaf, marginLeft: 8 },
+  legendText: { color: colors.muted, fontSize: 11 }, swipeHint: { color: colors.muted, fontSize: 10, marginLeft: 'auto' },
+  detailCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 19, marginTop: 14 },
   selectedDate: { color: colors.ink, fontSize: 18, fontWeight: '800', lineHeight: 25 },
   clanDetailBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.goldLight, borderRadius: 11, paddingHorizontal: 11, paddingVertical: 10, marginTop: 13 },
   clanDetailText: { color: colors.gold, fontSize: 11, fontWeight: '800', flex: 1 },
   dateDivider: { height: 1, backgroundColor: colors.line, marginVertical: 16 },
   lunarDetail: { flexDirection: 'row', alignItems: 'center', gap: 12 }, moonIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.goldLight, alignItems: 'center', justifyContent: 'center' },
   lunarLabel: { color: colors.gold, fontSize: 10, fontWeight: '800', letterSpacing: 1.1 }, lunarValue: { color: colors.ink, fontSize: 17, fontWeight: '800', marginTop: 4 }, lunarYear: { color: colors.muted, fontSize: 12, marginTop: 3 },
-  eventsCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 18, marginTop: 16 },
+  eventsCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 19, marginTop: 14 },
   eventsHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, eventsTitle: { color: colors.ink, fontWeight: '800', fontSize: 17 }, addText: { color: colors.leaf, fontWeight: '700', fontSize: 13 },
   eventRow: { flexDirection: 'row', alignItems: 'center', gap: 11, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 13, marginTop: 13 }, eventIcon: { width: 37, height: 37, borderRadius: 11, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
   eventTitle: { color: colors.ink, fontWeight: '800', fontSize: 14 }, eventMeta: { color: colors.leaf, fontSize: 12, marginTop: 3 }, eventNote: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 5 }, noEvents: { color: colors.muted, fontSize: 13, marginTop: 14 },

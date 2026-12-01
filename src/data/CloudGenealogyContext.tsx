@@ -106,6 +106,7 @@ export function CloudGenealogyProvider({ children }: { children: React.ReactNode
     },
     updatePerson: async (id, input) => save((current) => ({ ...current, people: current.people.map((person) => person.id === id ? { ...input, id } : person) })),
     updateClan: async (clanName, origin) => save((current) => ({ ...current, clanName, origin })),
+    updateReminderTime: async (time) => save((current) => ({ ...current, reminderTime: time })),
     saveCalendarEvent: async (event: CalendarEvent) => save((current) => ({
       ...current,
       events: [...(current.events ?? []).filter((item) => item.id !== event.id), event],

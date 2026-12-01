@@ -18,7 +18,10 @@ export type Genealogy = {
   origin: string;
   people: Person[];
   events?: CalendarEvent[];
+  reminderTime?: ReminderTime;
 };
+
+export type ReminderTime = { hour: number; minute: number };
 
 export type PersonInput = Omit<Person, 'id'>;
 

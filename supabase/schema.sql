@@ -21,29 +21,8 @@ create table if not exists public.accounts (
 
 create index if not exists accounts_clan_id_idx on public.accounts(clan_id);
 
-create table if not exists public.account_deletion_requests (
-  user_id uuid primary key references auth.users(id) on delete cascade,
-  clan_id uuid not null references public.clan_state(id) on delete cascade,
-  requested_at timestamptz not null default now()
-);
-
 alter table public.clan_state enable row level security;
 alter table public.accounts enable row level security;
-alter table public.account_deletion_requests enable row level security;
-
-drop policy if exists deletion_request_read_self on public.account_deletion_requests;
-create policy deletion_request_read_self on public.account_deletion_requests
-  for select to authenticated using (user_id = (select auth.uid()));
-
-drop policy if exists deletion_request_insert_self on public.account_deletion_requests;
-create policy deletion_request_insert_self on public.account_deletion_requests
-  for insert to authenticated with check (
-    user_id = (select auth.uid()) and exists (
-      select 1 from public.accounts a
-      where a.user_id = (select auth.uid())
-        and a.clan_id = account_deletion_requests.clan_id
-    )
-  );
 
 drop policy if exists accounts_read_self on public.accounts;
 create policy accounts_read_self on public.accounts

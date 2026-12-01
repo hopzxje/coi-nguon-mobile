@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { useAuth } from '@/auth/AuthContext';
 import { useGenealogy } from '@/data/GenealogyContext';
+import { reminderTimeOf } from '@/data/reminderTime';
+import type { ReminderTime } from '@/data/types';
 import { ReminderContext } from './ReminderContract';
 import { upcomingReminders } from './schedule';
 
@@ -32,7 +34,7 @@ async function cancelReminders(userId?: string) {
     .map((item) => Notifications.cancelScheduledNotificationAsync(item.identifier)));
 }
 
-async function scheduleReminders(events: ReturnType<typeof useGenealogy>['data']['events'], userId: string) {
+async function scheduleReminders(events: ReturnType<typeof useGenealogy>['data']['events'], userId: string, time: ReminderTime) {
   await cancelReminders();
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(CHANNEL, {
@@ -41,7 +43,7 @@ async function scheduleReminders(events: ReturnType<typeof useGenealogy>['data']
       importance: Notifications.AndroidImportance.DEFAULT,
     });
   }
-  for (const reminder of upcomingReminders(new Date(), Array.isArray(events) ? events : [])) {
+  for (const reminder of upcomingReminders(new Date(), Array.isArray(events) ? events : [], time)) {
     await Notifications.scheduleNotificationAsync({
       identifier: `${PREFIX}${userId}-${reminder.key}`,
       content: { title: reminder.title, body: reminder.body, sound: 'default' },
@@ -57,6 +59,7 @@ async function scheduleReminders(events: ReturnType<typeof useGenealogy>['data']
 export function ReminderProvider({ children }: { children: React.ReactNode }) {
   const { session } = useAuth();
   const { account, ready, storageError, data } = useGenealogy();
+  const reminderTime = reminderTimeOf(data);
   const [enabled, setEnabled] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
@@ -108,10 +111,10 @@ export function ReminderProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       setPermissionDenied(false);
-      try { await scheduleReminders(data.events, session.user.id); setError(''); }
+      try { await scheduleReminders(data.events, session.user.id, reminderTime); setError(''); }
       catch { setError('Không cập nhật được lịch nhắc. Hãy mở lại app để thử lại.'); }
     });
-  }, [account, data.events, enabled, enqueue, loaded, ready, resumeCount, session, storageError]);
+  }, [account, data.events, enabled, enqueue, loaded, ready, reminderTime, resumeCount, session, storageError]);
 
   const enable = useCallback(async () => {
     setBusy(true); setError('');

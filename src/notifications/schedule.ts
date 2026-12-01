@@ -1,7 +1,7 @@
 import { solarToLunar } from '@tuquet/lunar';
 import { eventsForDate } from '../data/calendarEvents';
 import { clanDateFor } from '../data/clanDates';
-import type { CalendarEvent } from '../data/types';
+import type { CalendarEvent, ReminderTime } from '../data/types';
 
 export type Reminder = { date: Date; title: string; body: string; key: string };
 
@@ -9,11 +9,11 @@ export type Reminder = { date: Date; title: string; body: string; key: string };
 const MAX_PENDING = 60;
 const LOOKAHEAD_DAYS = 400;
 
-export function upcomingReminders(now: Date, events: CalendarEvent[]): Reminder[] {
+export function upcomingReminders(now: Date, events: CalendarEvent[], time: ReminderTime): Reminder[] {
   const result: Reminder[] = [];
   for (let offset = 0; offset <= LOOKAHEAD_DAYS && result.length < MAX_PENDING; offset++) {
     const eventDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
-    const reminderDate = new Date(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate() - 1, 9);
+    const reminderDate = new Date(eventDate.getFullYear(), eventDate.getMonth(), eventDate.getDate() - 1, time.hour, time.minute);
     if (reminderDate.getTime() <= now.getTime()) continue;
     const lunar = solarToLunar({ day: eventDate.getDate(), month: eventDate.getMonth() + 1, year: eventDate.getFullYear() });
     const clanDate = clanDateFor(lunar);
