@@ -31,7 +31,7 @@ export default function TreeScreen() {
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <View style={styles.header}>
       <View><Text style={styles.kicker}>DÒNG HỌ · PHẢ HỆ</Text><Text style={styles.title}>Cây phả hệ</Text></View>
-      {canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm thành viên" style={styles.add} onPress={() => router.push('/person/form')}><Ionicons name="add" size={23} color={colors.forest} /></Pressable>}
+      {canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm thành viên" style={styles.add} onPress={() => router.push('/person/form')}><Text style={{ color: colors.forest, fontWeight: '700', fontSize: 12 }}>Thêm</Text></Pressable>}
     </View>
     <Text style={styles.description}>Toàn cảnh các thế hệ và các chi. Chạm vào một người để xem hồ sơ.</Text>
     <ScrollView horizontal style={styles.filterScroll} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
@@ -48,9 +48,9 @@ export default function TreeScreen() {
     <View style={styles.toolbar}>
       <View style={{ flex: 1 }}><Text style={styles.viewLabel}>{selectedGeneration === null ? selectedBranch ? `Cây chi ${selectedBranch.name}` : 'Toàn bộ phả hệ' : `Đời ${selectedGeneration} · ${selectedBranch?.name}`}</Text><Text style={styles.viewMeta}>{selectedGeneration === null ? layout.memberCount : generationPeople.length} người trong dòng họ</Text></View>
       {selectedGeneration === null && <View style={styles.zoomControls}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Thu nhỏ cây" onPress={() => setZoom((value) => Math.max(.45, Math.round((value - .15) * 100) / 100))} style={styles.zoomButton}><Ionicons name="remove" size={19} color={colors.forest} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Thu nhỏ cây" onPress={() => setZoom((value) => Math.max(.45, Math.round((value - .15) * 100) / 100))} style={styles.zoomButton}><Text style={{ color: colors.forest, fontWeight: '700', fontSize: 12 }}>−</Text></Pressable>
         <Text style={styles.zoomLabel}>{Math.round(zoom * 100)}%</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Phóng to cây" onPress={() => setZoom((value) => Math.min(1.5, Math.round((value + .15) * 100) / 100))} style={styles.zoomButton}><Ionicons name="add" size={19} color={colors.forest} /></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Phóng to cây" onPress={() => setZoom((value) => Math.min(1.5, Math.round((value + .15) * 100) / 100))} style={styles.zoomButton}><Text style={{ color: colors.forest, fontWeight: '700', fontSize: 12 }}>+</Text></Pressable>
       </View>}
     </View>
     <View style={styles.canvasFrame}>
@@ -60,10 +60,10 @@ export default function TreeScreen() {
           const spouses = data.people.filter((item) => item.spouseOfId === person.id);
           return <View key={person.id} style={styles.generationCard}>
             <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/person/[id]', params: { id: person.id } })} style={styles.generationPerson}>
-              <Avatar person={person} size={46} /><View style={{ flex: 1 }}><Text style={styles.generationName}>{person.name}</Text><Text style={styles.generationYears}>{lifeYears(person)}</Text></View><Ionicons name="chevron-forward" size={18} color={colors.muted} />
+              <Avatar person={person} size={46} /><View style={{ flex: 1 }}><Text style={styles.generationName}>{person.name}</Text><Text style={styles.generationYears}>{lifeYears(person)}</Text></View>
             </Pressable>
             {spouses.map((spouse) => <Pressable key={spouse.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/person/[id]', params: { id: spouse.id } })} style={styles.generationSpouse}>
-              <Ionicons name="heart-outline" size={16} color={colors.gold} /><Text style={styles.generationSpouseText}>{spouse.gender === 'female' ? 'Vợ' : 'Chồng'}: {spouse.name}</Text><Ionicons name="chevron-forward" size={16} color={colors.muted} />
+              <Text style={styles.generationSpouseText}>{spouse.gender === 'female' ? 'Vợ' : 'Chồng'}: {spouse.name}</Text>
             </Pressable>)}
           </View>;
         })}

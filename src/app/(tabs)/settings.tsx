@@ -33,8 +33,8 @@ export default function SettingsScreen() {
         <Text style={styles.infoTitle}>{account?.username}</Text>
         <Text style={styles.infoText}>{account?.role === 'admin' ? 'Quản trị viên · Có thể thêm và sửa gia phả' : 'Thành viên · Có thể xem gia phả'}</Text>
         <View style={styles.divider} />
-        <Pressable accessibilityRole="button" onPress={() => refresh()} style={styles.dangerRow}><Ionicons name="sync-outline" size={20} color={colors.leaf} /><Text style={[styles.dangerText, { color: colors.leaf }]}>Tải lại gia phả</Text><Ionicons name="chevron-forward" size={17} color={colors.muted} /></Pressable>
-        <Pressable accessibilityRole="button" onPress={() => signOut().catch(() => Alert.alert('Không đăng xuất được', 'Vui lòng thử lại.'))} style={styles.dangerRow}><Ionicons name="log-out-outline" size={20} color={colors.danger} /><Text style={styles.dangerText}>Đăng xuất</Text><Ionicons name="chevron-forward" size={17} color={colors.muted} /></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => refresh()} style={styles.dangerRow}><Text style={[styles.dangerText, { color: colors.leaf }]}>Tải lại gia phả</Text></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => signOut().catch(() => Alert.alert('Không đăng xuất được', 'Vui lòng thử lại.'))} style={styles.dangerRow}><Text style={styles.dangerText}>Đăng xuất</Text></Pressable>
       </View></View>}
       <View style={styles.section}><SectionTitle title="Dữ liệu" />
         <View style={styles.card}>
@@ -42,10 +42,10 @@ export default function SettingsScreen() {
           {!!storageError && <Text style={styles.error}>{storageError}</Text>}
           {!cloud && <><View style={styles.divider} />
           <Pressable accessibilityRole="button" style={styles.dangerRow} onPress={() => Alert.alert('Bắt đầu gia phả mới?', 'Toàn bộ dữ liệu hiện tại trên máy sẽ được thay bằng một phả hệ trống. Không thể hoàn tác.', [{ text: 'Hủy', style: 'cancel' }, { text: 'Tạo mới', style: 'destructive', onPress: () => { startFresh(); setClanName('Dòng họ của tôi'); setOrigin(''); } }])}>
-            <Ionicons name="add-circle-outline" size={20} color={colors.danger} /><Text style={styles.dangerText}>Tạo phả hệ trống</Text><Ionicons name="chevron-forward" size={17} color={colors.muted} />
+            <Text style={styles.dangerText}>Tạo phả hệ trống</Text>
           </Pressable>
           <Pressable accessibilityRole="button" style={styles.dangerRow} onPress={() => Alert.alert('Khôi phục dữ liệu mẫu?', 'Toàn bộ dữ liệu hiện tại trên máy sẽ được thay bằng dữ liệu ví dụ. Không thể hoàn tác.', [{ text: 'Hủy', style: 'cancel' }, { text: 'Khôi phục', style: 'destructive', onPress: () => { resetSample(); setClanName('Dòng họ mẫu'); setOrigin('Nam Định'); } }])}>
-            <Ionicons name="refresh-outline" size={20} color={colors.danger} /><Text style={styles.dangerText}>Khôi phục dữ liệu mẫu</Text><Ionicons name="chevron-forward" size={17} color={colors.muted} />
+            <Text style={styles.dangerText}>Khôi phục dữ liệu mẫu</Text>
           </Pressable></>}
         </View>
       </View>

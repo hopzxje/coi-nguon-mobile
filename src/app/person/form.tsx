@@ -83,7 +83,7 @@ export default function PersonFormScreen() {
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="Đóng" onPress={() => router.back()} style={styles.close}><Ionicons name="close" size={22} color={colors.forest} /></Pressable><Text style={styles.headerTitle}>{existing ? 'Sửa hồ sơ' : 'Thêm thành viên'}</Text><View style={{ width: 40 }} /></View>
+      <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="Đóng" onPress={() => router.back()} style={styles.close}><Text style={{ color: colors.forest, fontWeight: '700', fontSize: 12 }}>Đóng</Text></Pressable><Text style={styles.headerTitle}>{existing ? 'Sửa hồ sơ' : 'Thêm thành viên'}</Text><View style={{ width: 40 }} /></View>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <Text style={styles.kicker}>THÔNG TIN PHẢ HỆ</Text>
         <Text style={styles.title}>{existing ? 'Cập nhật câu chuyện' : 'Ghi thêm một cái tên'}</Text>
@@ -95,9 +95,9 @@ export default function PersonFormScreen() {
         </View>}
 
         <Pressable accessibilityRole="button" accessibilityLabel="Chọn ảnh hồ sơ" disabled={cloud} onPress={choosePhoto} style={styles.photoPicker}>
-          {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} /> : <View style={styles.photoPlaceholder}><Ionicons name="camera-outline" size={25} color={colors.leaf} /></View>}
+          {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} /> : <View style={styles.photoPlaceholder}><Text style={{ color: colors.leaf, fontWeight: '700' }}>Ảnh</Text></View>}
           <View style={{ flex: 1 }}><Text style={styles.photoTitle}>{cloud ? 'Ảnh hồ sơ chưa đồng bộ' : photoUri ? 'Đổi ảnh chân dung' : 'Thêm ảnh chân dung'}</Text><Text style={styles.photoHint}>{cloud ? 'Sẽ bổ sung ảnh dùng chung sau' : 'Chọn ảnh từ thư viện điện thoại'}</Text></View>
-          <Ionicons name="chevron-forward" size={17} color={colors.muted} />
+          
         </Pressable>
 
         <Field label="HỌ VÀ TÊN *" value={name} onChangeText={setName} placeholder="Ví dụ: Nguyễn Văn An" autoCapitalize="words" />
@@ -106,9 +106,9 @@ export default function PersonFormScreen() {
         <View style={styles.twoColumns}><View style={{ flex: 1 }}><Field label="NĂM SINH" value={birthYear} onChangeText={setBirthYear} placeholder="Ví dụ: 1985" keyboardType="number-pad" /></View><View style={{ flex: 1 }}><Field label="NĂM MẤT" value={deathYear} onChangeText={setDeathYear} placeholder="Để trống nếu còn sống" keyboardType="number-pad" /></View></View>
         <Field label="QUÊ QUÁN" value={hometown} onChangeText={setHometown} placeholder="Tỉnh, thành phố" />
         <Text style={styles.label}>{inClan ? 'CHA TRONG DÒNG HỌ' : 'PHỐI NGẪU TRONG DÒNG HỌ *'}</Text>
-        <Pressable accessibilityRole="button" onPress={() => { setPickerKind(inClan ? 'lineage' : 'spouse'); setPickerQuery(''); setPickerOpen(true); }} style={styles.selector}><Ionicons name="people-outline" size={19} color={colors.leaf} /><Text style={[styles.selectorText, !related && { color: colors.muted }]}>{related?.name ?? (inClan ? 'Chọn cha trong dòng họ (có thể để trống)' : 'Chọn người phối ngẫu')}</Text><Ionicons name="chevron-down" size={17} color={colors.muted} /></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => { setPickerKind(inClan ? 'lineage' : 'spouse'); setPickerQuery(''); setPickerOpen(true); }} style={styles.selector}><Text style={[styles.selectorText, !related && { color: colors.muted }]}>{related?.name ?? (inClan ? 'Chọn cha trong dòng họ (có thể để trống)' : 'Chọn người phối ngẫu')}</Text></Pressable>
         <Text style={styles.help}>{inClan ? 'Để trống nếu đây là vị khởi đầu. Theo dòng cha, cây dừng ở con gái và chồng của cô ấy.' : 'Người phối ngẫu được hiển thị ngang hàng trên cây phả hệ.'}</Text>
-        {inClan && lineageParentId && <><Text style={styles.label}>MẸ</Text><Pressable accessibilityRole="button" onPress={() => { setPickerKind('other'); setPickerQuery(''); setPickerOpen(true); }} style={styles.selector}><Ionicons name="person-outline" size={19} color={colors.leaf} /><Text style={[styles.selectorText, !otherParent && { color: colors.muted }]}>{otherParent?.name ?? 'Chọn vợ của cha ở trên'}</Text><Ionicons name="chevron-down" size={17} color={colors.muted} /></Pressable><Text style={styles.help}>Tùy chọn. Hãy thêm hồ sơ người vợ trước để chọn tại đây.</Text></>}
+        {inClan && lineageParentId && <><Text style={styles.label}>MẸ</Text><Pressable accessibilityRole="button" onPress={() => { setPickerKind('other'); setPickerQuery(''); setPickerOpen(true); }} style={styles.selector}><Text style={[styles.selectorText, !otherParent && { color: colors.muted }]}>{otherParent?.name ?? 'Chọn vợ của cha ở trên'}</Text></Pressable><Text style={styles.help}>Tùy chọn. Hãy thêm hồ sơ người vợ trước để chọn tại đây.</Text></>}
         <Text style={styles.label}>TIỂU SỬ / GHI CHÚ</Text>
         <TextInput value={biography} onChangeText={setBiography} placeholder="Ghi lại câu chuyện, kỷ niệm, nguồn tư liệu..." placeholderTextColor={colors.muted} style={[styles.input, styles.bio]} multiline textAlignVertical="top" accessibilityLabel="Tiểu sử và ghi chú" />
         <ActionButton label={saving ? 'Đang lưu...' : existing ? 'Lưu thay đổi' : 'Thêm vào phả hệ'} icon="checkmark" onPress={save} />
@@ -119,7 +119,7 @@ export default function PersonFormScreen() {
         <View style={styles.modalHeader}><Text style={styles.modalTitle}>{pickerKind === 'lineage' ? 'Chọn cha trong họ' : pickerKind === 'other' ? 'Chọn mẹ' : 'Chọn người phối ngẫu'}</Text><Pressable accessibilityRole="button" onPress={() => setPickerOpen(false)}><Text style={styles.done}>Xong</Text></Pressable></View>
         <View style={styles.modalSearch}><Ionicons name="search-outline" size={18} color={colors.muted} /><TextInput value={pickerQuery} onChangeText={setPickerQuery} placeholder="Tìm theo tên..." placeholderTextColor={colors.muted} style={{ flex: 1, color: colors.ink }} /></View>
         {pickerKind !== 'spouse' && <Pressable accessibilityRole="button" onPress={() => { if (pickerKind === 'lineage') { setLineageParentId(null); setOtherParentId(null); } else setOtherParentId(null); setPickerOpen(false); }} style={styles.choice}><Text style={styles.choiceName}>{pickerKind === 'lineage' ? 'Không chọn · Vị khởi đầu' : 'Chưa ghi nhận'}</Text></Pressable>}
-        <FlatList data={choices} keyExtractor={(item) => item.id} keyboardShouldPersistTaps="handled" renderItem={({ item }) => <Pressable accessibilityRole="button" onPress={() => { if (pickerKind === 'lineage') { setLineageParentId(item.id); setOtherParentId(null); } else if (pickerKind === 'other') setOtherParentId(item.id); else { setSpouseOfId(item.id); if (item.gender === 'male') setGender('female'); if (item.gender === 'female') setGender('male'); } setPickerOpen(false); }} style={styles.choice}><Avatar person={item} size={40} /><Text style={styles.choiceName}>{item.name}</Text>{(pickerKind === 'other' ? otherParentId : relatedId) === item.id && <Ionicons name="checkmark-circle" size={20} color={colors.leaf} />}</Pressable>} ListEmptyComponent={<Text style={styles.emptyChoice}>Không tìm thấy người phù hợp.</Text>} />
+        <FlatList data={choices} keyExtractor={(item) => item.id} keyboardShouldPersistTaps="handled" renderItem={({ item }) => <Pressable accessibilityRole="button" onPress={() => { if (pickerKind === 'lineage') { setLineageParentId(item.id); setOtherParentId(null); } else if (pickerKind === 'other') setOtherParentId(item.id); else { setSpouseOfId(item.id); if (item.gender === 'male') setGender('female'); if (item.gender === 'female') setGender('male'); } setPickerOpen(false); }} style={styles.choice}><Avatar person={item} size={40} /><Text style={styles.choiceName}>{item.name}</Text></Pressable>} ListEmptyComponent={<Text style={styles.emptyChoice}>Không tìm thấy người phù hợp.</Text>} />
       </SafeAreaView>
     </Modal>
   </SafeAreaView>;

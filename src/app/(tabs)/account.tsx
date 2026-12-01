@@ -23,14 +23,14 @@ export default function AccountScreen() {
         {!!account?.username && <Text style={styles.username}>Tên đăng nhập: {account.username}</Text>}
       </View>
       {!!myPerson && <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/person/[id]', params: { id: myPerson.id } })} style={styles.row}>
-        <Ionicons name="id-card-outline" size={20} color={colors.leaf} /><Text style={styles.rowText}>Xem hồ sơ của tôi</Text><Ionicons name="chevron-forward" size={17} color={colors.muted} />
+        <Text style={styles.rowText}>Xem hồ sơ của tôi</Text>
       </Pressable>}
       {cloud && <>
         <Pressable accessibilityRole="button" onPress={() => refresh().catch(() => Alert.alert('Không tải lại được', 'Vui lòng thử lại.'))} style={styles.row}>
-          <Ionicons name="sync-outline" size={20} color={colors.leaf} /><Text style={styles.rowText}>Tải lại gia phả</Text><Ionicons name="chevron-forward" size={17} color={colors.muted} />
+          <Text style={styles.rowText}>Tải lại gia phả</Text>
         </Pressable>
         <Pressable accessibilityRole="button" onPress={() => signOut().catch(() => Alert.alert('Không đăng xuất được', 'Vui lòng thử lại.'))} style={styles.row}>
-          <Ionicons name="log-out-outline" size={20} color={colors.danger} /><Text style={[styles.rowText, { color: colors.danger }]}>Đăng xuất</Text><Ionicons name="chevron-forward" size={17} color={colors.muted} />
+          <Text style={[styles.rowText, { color: colors.danger }]}>Đăng xuất</Text>
         </Pressable>
       </>}
     </ScrollView>
