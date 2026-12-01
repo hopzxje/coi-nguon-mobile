@@ -33,6 +33,7 @@ Khởi tạo Supabase project `aruqfkxzevrmovgmkwwm`:
 - Tổng quan dòng họ: số thành viên, thế hệ, các chi và vị khởi đầu.
 - Cây phả hệ toàn bộ hoặc theo từng chi của các nhánh con trai. Chọn một chi để xem cây của chi hoặc lọc theo từng đời. Vợ/chồng đứng ngang hàng; cây dừng ở con gái và chồng của cô ấy.
 - Lịch âm dương Việt Nam: xem hai loại ngày trên cùng lịch tháng, chuyển tháng và xem chi tiết ngày đã chọn. Hai ngày rằm họ 15/1 và 14/7 âm lịch được đánh dấu nổi bật ngay trên lịch.
+- Admin có tab Lịch để thêm, sửa, xóa sự kiện dương lịch hoặc âm lịch; có thể chọn ngày một lần hoặc lặp lại hằng năm. Sự kiện lưu cùng gia phả trên Supabase và thành viên chỉ xem.
 - Tìm thành viên theo tên, kể cả tìm không dấu.
 - Hồ sơ với ảnh, năm sinh/mất, quê quán, tiểu sử và quan hệ gia đình.
 - Thêm/sửa người trong họ, người phối ngẫu và cha mẹ.

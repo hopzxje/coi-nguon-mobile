@@ -3,7 +3,11 @@ import { getCanChiYear, solarToLunar } from '@tuquet/lunar';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useGenealogy } from '@/data/GenealogyContext';
+import { eventDateLabel, eventsForDate } from '@/data/calendarEvents';
 import { clanDateFor } from '@/data/clanDates';
+import { CalendarEvent } from '@/data/types';
+import { CalendarEventEditor } from '@/ui/CalendarEventEditor';
 import { colors, spacing } from '@/ui/theme';
 
 const weekDays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -14,7 +18,10 @@ function sameDate(a: Date, b: Date) {
 }
 
 export default function CalendarScreen() {
+  const { data, canEdit, saveCalendarEvent, deleteCalendarEvent } = useGenealogy();
   const [selected, setSelected] = useState(() => new Date());
+  const [editorOpen, setEditorOpen] = useState(false);
+  const [editing, setEditing] = useState<CalendarEvent | undefined>();
   const [viewMonth, setViewMonth] = useState(() => {
     const now = new Date();
     return new Date(now.getFullYear(), now.getMonth(), 1);
@@ -24,6 +31,8 @@ export default function CalendarScreen() {
   const month = viewMonth.getMonth();
   const lunarSelected = solarToLunar({ day: selected.getDate(), month: selected.getMonth() + 1, year: selected.getFullYear() });
   const selectedClanDate = clanDateFor(lunarSelected);
+  const events = Array.isArray(data.events) ? data.events : [];
+  const selectedEvents = eventsForDate(selected, lunarSelected, events);
   const yearName = getCanChiYear(lunarSelected.year).full;
   const days = useMemo(() => {
     const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7;
@@ -43,10 +52,15 @@ export default function CalendarScreen() {
     setSelected(new Date(next.getFullYear(), next.getMonth(), day));
   }
 
+  function openEditor(event?: CalendarEvent) {
+    setEditing(event);
+    setEditorOpen(true);
+  }
+
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text style={styles.kicker}>CỘI NGUỒN · LỊCH VIỆT</Text>
-      <Text style={styles.title}>Lịch âm dương</Text>
+      <View style={styles.titleRow}><Text style={styles.title}>Lịch âm dương</Text>{canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm sự kiện lịch" onPress={() => openEditor()} style={styles.addButton}><Ionicons name="add" size={22} color={colors.forest} /></Pressable>}</View>
       <Text style={styles.description}>Theo dõi ngày dương và ngày âm Việt Nam trên cùng một lịch.</Text>
 
       <View style={styles.calendarCard}>
@@ -63,13 +77,15 @@ export default function CalendarScreen() {
           const isToday = sameDate(date, today);
           const lunarMilestone = item.lunar.day === 1 || item.lunar.day === 15;
           const clanDate = clanDateFor(item.lunar);
-          return <Pressable key={item.day} accessibilityRole="button" accessibilityState={{ selected: active }} accessibilityLabel={`${item.day} tháng ${month + 1} dương lịch, ${item.lunar.day} tháng ${item.lunar.month} âm lịch${item.lunar.isLeap ? ' nhuận' : ''}${clanDate ? `, ${clanDate.label}` : ''}`} onPress={() => setSelected(date)} style={[styles.dayCell, clanDate && styles.clanDay, active && styles.daySelected, active && clanDate && styles.clanDaySelected, isToday && !active && styles.dayToday]}>
+          const dayEvents = eventsForDate(date, item.lunar, events);
+          return <Pressable key={item.day} accessibilityRole="button" accessibilityState={{ selected: active }} accessibilityLabel={`${item.day} tháng ${month + 1} dương lịch, ${item.lunar.day} tháng ${item.lunar.month} âm lịch${item.lunar.isLeap ? ' nhuận' : ''}${clanDate ? `, ${clanDate.label}` : ''}${dayEvents.length ? `, ${dayEvents.map((event) => event.title).join(', ')}` : ''}`} onPress={() => setSelected(date)} style={[styles.dayCell, clanDate && styles.clanDay, active && styles.daySelected, active && clanDate && styles.clanDaySelected, isToday && !active && styles.dayToday]}>
             {clanDate && <View style={[styles.clanMark, active && styles.clanMarkSelected]} />}
             <Text style={[styles.solarDay, index % 7 === 6 && styles.sunday, active && styles.selectedText]}>{item.day}</Text>
             <Text style={[styles.lunarDay, lunarMilestone && styles.lunarMilestone, clanDate && styles.clanLunarDay, active && styles.selectedSubtext]}>{lunarMilestone ? `${item.lunar.day}/${item.lunar.month}${item.lunar.isLeap ? 'N' : ''}` : item.lunar.day}</Text>
+            {!!dayEvents.length && <View style={[styles.eventDot, active && styles.eventDotSelected]} />}
           </Pressable>;
         })}</View>
-        <View style={styles.legend}><View style={styles.legendDot} /><Text style={styles.legendText}>Ngày dương</Text><View style={[styles.legendDot, styles.lunarDot]} /><Text style={styles.legendText}>Ngày âm</Text><View style={[styles.legendDot, styles.clanLegendDot]} /><Text style={styles.legendText}>Rằm họ</Text></View>
+        <View style={styles.legend}><View style={styles.legendDot} /><Text style={styles.legendText}>Ngày dương</Text><View style={[styles.legendDot, styles.lunarDot]} /><Text style={styles.legendText}>Ngày âm</Text><View style={[styles.legendDot, styles.clanLegendDot]} /><Text style={styles.legendText}>Rằm họ</Text><View style={[styles.legendDot, styles.eventLegendDot]} /><Text style={styles.legendText}>Sự kiện</Text></View>
       </View>
 
       <View style={styles.detailCard}>
@@ -78,8 +94,24 @@ export default function CalendarScreen() {
         <View style={styles.dateDivider} />
         <View style={styles.lunarDetail}><View style={styles.moonIcon}><Ionicons name="moon-outline" size={22} color={colors.gold} /></View><View style={{ flex: 1 }}><Text style={styles.lunarLabel}>ÂM LỊCH VIỆT NAM</Text><Text style={styles.lunarValue}>Ngày {lunarSelected.day} tháng {lunarSelected.month}{lunarSelected.isLeap ? ' nhuận' : ''}</Text><Text style={styles.lunarYear}>Năm {yearName} ({lunarSelected.year})</Text></View></View>
       </View>
+      {(selectedEvents.length > 0 || canEdit) && <View style={styles.eventsCard}>
+        <View style={styles.eventsHeading}><Text style={styles.eventsTitle}>Sự kiện ngày này</Text>{canEdit && <Pressable accessibilityRole="button" onPress={() => openEditor()}><Text style={styles.addText}>Thêm sự kiện</Text></Pressable>}</View>
+        {selectedEvents.length ? selectedEvents.map((event) => <Pressable key={event.id} accessibilityRole="button" disabled={!canEdit} onPress={() => openEditor(event)} style={styles.eventRow}>
+          <View style={styles.eventIcon}><Ionicons name="calendar-outline" size={18} color={colors.leaf} /></View>
+          <View style={{ flex: 1 }}><Text style={styles.eventTitle}>{event.title}</Text><Text style={styles.eventMeta}>{eventDateLabel(event)}</Text>{!!event.note && <Text style={styles.eventNote}>{event.note}</Text>}</View>
+          {canEdit && <Ionicons name="create-outline" size={18} color={colors.muted} />}
+        </Pressable>) : <Text style={styles.noEvents}>Chưa có sự kiện nào trong ngày này.</Text>}
+      </View>}
+      {canEdit && events.length > 0 && <View style={styles.eventsCard}>
+        <Text style={styles.eventsTitle}>Quản lý sự kiện</Text>
+        {events.map((event) => <Pressable key={event.id} accessibilityRole="button" accessibilityLabel={`Sửa ${event.title}`} onPress={() => openEditor(event)} style={styles.eventRow}>
+          <View style={{ flex: 1 }}><Text style={styles.eventTitle}>{event.title}</Text><Text style={styles.eventMeta}>{eventDateLabel(event)}</Text></View>
+          <Ionicons name="create-outline" size={18} color={colors.muted} />
+        </Pressable>)}
+      </View>}
       <Text style={styles.note}>Lịch âm được tính theo múi giờ Việt Nam (UTC+7).</Text>
     </ScrollView>
+    {editorOpen && <CalendarEventEditor key={editing?.id ?? selected.toDateString()} selected={selected} lunar={lunarSelected} event={editing} onClose={() => setEditorOpen(false)} onSave={saveCalendarEvent} onDelete={deleteCalendarEvent} />}
   </SafeAreaView>;
 }
 
@@ -88,6 +120,8 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.page, paddingTop: 18, paddingBottom: 32 },
   kicker: { color: colors.leaf, fontSize: 11, fontWeight: '800', letterSpacing: 1.8 },
   title: { color: colors.ink, fontSize: 29, fontWeight: '800', letterSpacing: -.7, marginTop: 6 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  addButton: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.mint },
   description: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 9, marginBottom: 20 },
   calendarCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 13 },
   monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13, paddingHorizontal: 4 },
@@ -103,10 +137,11 @@ const styles = StyleSheet.create({
   clanDaySelected: { backgroundColor: colors.gold },
   clanMark: { position: 'absolute', top: 5, right: 6, width: 5, height: 5, borderRadius: 3, backgroundColor: colors.gold },
   clanMarkSelected: { backgroundColor: colors.white },
+  eventDot: { position: 'absolute', bottom: 3, width: 5, height: 5, borderRadius: 3, backgroundColor: colors.leaf }, eventDotSelected: { backgroundColor: colors.white },
   solarDay: { color: colors.ink, fontSize: 16, fontWeight: '800' }, selectedText: { color: colors.white },
   lunarDay: { color: colors.muted, fontSize: 10, marginTop: 2 }, lunarMilestone: { color: colors.gold, fontWeight: '800' }, clanLunarDay: { color: colors.gold, fontWeight: '800' }, selectedSubtext: { color: '#DFE9D7' },
-  legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 11 },
-  legendDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.forest, marginLeft: 5 }, lunarDot: { backgroundColor: colors.muted }, clanLegendDot: { backgroundColor: colors.gold },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 11 },
+  legendDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.forest, marginLeft: 5 }, lunarDot: { backgroundColor: colors.muted }, clanLegendDot: { backgroundColor: colors.gold }, eventLegendDot: { backgroundColor: colors.leaf },
   legendText: { color: colors.muted, fontSize: 10 },
   detailCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 18, marginTop: 16 },
   selectedDate: { color: colors.ink, fontSize: 18, fontWeight: '800', lineHeight: 25 },
@@ -115,5 +150,9 @@ const styles = StyleSheet.create({
   dateDivider: { height: 1, backgroundColor: colors.line, marginVertical: 16 },
   lunarDetail: { flexDirection: 'row', alignItems: 'center', gap: 12 }, moonIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.goldLight, alignItems: 'center', justifyContent: 'center' },
   lunarLabel: { color: colors.gold, fontSize: 10, fontWeight: '800', letterSpacing: 1.1 }, lunarValue: { color: colors.ink, fontSize: 17, fontWeight: '800', marginTop: 4 }, lunarYear: { color: colors.muted, fontSize: 12, marginTop: 3 },
+  eventsCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 18, marginTop: 16 },
+  eventsHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, eventsTitle: { color: colors.ink, fontWeight: '800', fontSize: 17 }, addText: { color: colors.leaf, fontWeight: '700', fontSize: 13 },
+  eventRow: { flexDirection: 'row', alignItems: 'center', gap: 11, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 13, marginTop: 13 }, eventIcon: { width: 37, height: 37, borderRadius: 11, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
+  eventTitle: { color: colors.ink, fontWeight: '800', fontSize: 14 }, eventMeta: { color: colors.leaf, fontSize: 12, marginTop: 3 }, eventNote: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 5 }, noEvents: { color: colors.muted, fontSize: 13, marginTop: 14 },
   note: { color: colors.muted, fontSize: 11, lineHeight: 16, textAlign: 'center', marginTop: 14 },
 });

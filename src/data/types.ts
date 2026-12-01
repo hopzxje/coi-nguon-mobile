@@ -17,6 +17,18 @@ export type Genealogy = {
   clanName: string;
   origin: string;
   people: Person[];
+  events?: CalendarEvent[];
 };
 
 export type PersonInput = Omit<Person, 'id'>;
+
+export type CalendarEvent = {
+  id: string;
+  title: string;
+  note: string;
+  calendar: 'solar' | 'lunar';
+  day: number;
+  month: number;
+  year: number | null;
+  isLeap: boolean;
+};
