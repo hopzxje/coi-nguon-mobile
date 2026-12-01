@@ -53,4 +53,3 @@ export function useAuth() {
   if (!context) throw new Error('AuthProvider is missing');
   return context;
 }
-
