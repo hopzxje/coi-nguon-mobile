@@ -1,0 +1,10 @@
+input[aria-label="Tên đăng nhập hoặc email"]:-webkit-autofill,
+input[aria-label="Tên đăng nhập hoặc email"]:-webkit-autofill:hover,
+input[aria-label="Tên đăng nhập hoặc email"]:-webkit-autofill:focus,
+input[aria-label="Mật khẩu"]:-webkit-autofill,
+input[aria-label="Mật khẩu"]:-webkit-autofill:hover,
+input[aria-label="Mật khẩu"]:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #f7f5ef inset !important;
+  -webkit-text-fill-color: #25352d !important;
+  caret-color: #25352d;
+}
