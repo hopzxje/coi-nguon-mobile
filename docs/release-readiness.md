@@ -23,5 +23,6 @@
 4. Cung cấp URL công khai để yêu cầu/hướng dẫn xóa tài khoản bên ngoài app cho Google Play. Trong app đã có nút gửi yêu cầu. Admin phải xử lý yêu cầu trong 30 ngày, xóa tài khoản Auth và xóa/ẩn dữ liệu cá nhân liên quan trong gia phả, rồi xác nhận với người yêu cầu. Nếu người yêu cầu là admin duy nhất, phải bàn giao quyền quản trị trước khi xóa.
 5. Điền Data safety trên Play Console và App Privacy trên App Store Connect đúng với hành vi thực tế. Chuẩn bị ảnh màn hình điện thoại, mô tả app và tài khoản thử có dữ liệu mẫu để đội duyệt có thể đăng nhập. Không dùng tài khoản admin thật hoặc dữ liệu cá nhân thật cho đội duyệt.
 6. Thử bản signed build trên Android/iPhone thật; thử kết nối mạng yếu, đăng nhập lại, phân quyền admin/thành viên, realtime và biểu mẫu yêu cầu xóa.
+7. Kiểm tra quyền thông báo và nhắc lịch cục bộ trên Android/iPhone thật: bật/tắt, đăng xuất, sự kiện âm lịch tháng nhuận, sửa/xóa sự kiện từ thiết bị admin. Khi app bị đóng, sự kiện mới từ Supabase chỉ được lên lịch sau khi người dùng mở app lại.
 
 Không có công cụ nào có thể bảo đảm trước quyết định duyệt của Google hoặc Apple. Nếu app chỉ dành cho một dòng họ cụ thể, cần cân nhắc hình thức phân phối riêng/phù hợp thay vì giả định cửa hàng công khai sẽ duyệt.

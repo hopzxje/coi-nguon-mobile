@@ -9,6 +9,7 @@ import { clanDateFor } from '@/data/clanDates';
 import { CalendarEvent } from '@/data/types';
 import { CalendarEventEditor } from '@/ui/CalendarEventEditor';
 import { colors, spacing } from '@/ui/theme';
+import { useReminders } from '@/notifications/ReminderContract';
 
 const weekDays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 const fullWeekDays = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
@@ -19,6 +20,7 @@ function sameDate(a: Date, b: Date) {
 
 export default function CalendarScreen() {
   const { data, canEdit, saveCalendarEvent, deleteCalendarEvent } = useGenealogy();
+  const reminders = useReminders();
   const [selected, setSelected] = useState(() => new Date());
   const [editorOpen, setEditorOpen] = useState(false);
   const [editing, setEditing] = useState<CalendarEvent | undefined>();
@@ -119,6 +121,15 @@ export default function CalendarScreen() {
           <Ionicons name="create-outline" size={18} color={colors.muted} />
         </Pressable>)}
       </View>}
+      {reminders.supported && <View style={styles.reminderCard}>
+        <Text style={styles.eventsTitle}>Nhắc lịch dòng họ</Text>
+        <Text style={styles.reminderDescription}>Thông báo lúc 9 giờ sáng, trước rằm họ và sự kiện 1 ngày. Lịch nhắc được cập nhật khi bạn mở app hoặc khi admin sửa lịch trong lúc app đang mở.</Text>
+        {reminders.permissionDenied && <Text style={styles.reminderWarning}>Điện thoại chưa cho phép thông báo. Hãy bật quyền trong cài đặt thiết bị rồi thử lại.</Text>}
+        {!!reminders.error && <Text style={styles.reminderWarning}>{reminders.error}</Text>}
+        <Pressable accessibilityRole="button" disabled={reminders.busy} onPress={() => void (reminders.enabled && !reminders.permissionDenied ? reminders.disable() : reminders.enable())} style={[styles.reminderButton, reminders.enabled && !reminders.permissionDenied && styles.reminderButtonActive]}>
+          <Text style={[styles.reminderButtonText, reminders.enabled && !reminders.permissionDenied && styles.reminderButtonTextActive]}>{reminders.busy ? 'Đang cập nhật...' : reminders.permissionDenied ? 'Kiểm tra lại quyền' : reminders.enabled ? 'Tắt nhắc lịch' : 'Bật nhắc lịch'}</Text>
+        </Pressable>
+      </View>}
       <Text style={styles.note}>Lịch âm được tính theo múi giờ Việt Nam (UTC+7).</Text>
     </ScrollView>
     {editorOpen && <CalendarEventEditor key={editing?.id ?? selected.toDateString()} selected={selected} lunar={lunarSelected} event={editing} onClose={() => setEditorOpen(false)} onSave={saveCalendarEvent} onDelete={deleteCalendarEvent} />}
@@ -165,4 +176,11 @@ const styles = StyleSheet.create({
   eventRow: { flexDirection: 'row', alignItems: 'center', gap: 11, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 13, marginTop: 13 }, eventIcon: { width: 37, height: 37, borderRadius: 11, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
   eventTitle: { color: colors.ink, fontWeight: '800', fontSize: 14 }, eventMeta: { color: colors.leaf, fontSize: 12, marginTop: 3 }, eventNote: { color: colors.muted, fontSize: 12, lineHeight: 18, marginTop: 5 }, noEvents: { color: colors.muted, fontSize: 13, marginTop: 14 },
   note: { color: colors.muted, fontSize: 11, lineHeight: 16, textAlign: 'center', marginTop: 14 },
+  reminderCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 18, marginTop: 16 },
+  reminderDescription: { color: colors.muted, fontSize: 12, lineHeight: 19, marginTop: 8 },
+  reminderWarning: { color: colors.danger, fontSize: 12, lineHeight: 18, marginTop: 8 },
+  reminderButton: { minHeight: 46, borderRadius: 12, backgroundColor: colors.forest, justifyContent: 'center', alignItems: 'center', marginTop: 14 },
+  reminderButtonActive: { backgroundColor: colors.mint },
+  reminderButtonText: { color: colors.white, fontSize: 13, fontWeight: '800' },
+  reminderButtonTextActive: { color: colors.forest },
 });

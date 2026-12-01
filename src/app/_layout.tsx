@@ -7,6 +7,7 @@ import { GenealogyProvider, useGenealogy } from '@/data/GenealogyContext';
 import { AuthProvider, useAuth } from '@/auth/AuthContext';
 import { cloudConfigured } from '@/auth/supabase';
 import { colors } from '@/ui/theme';
+import { ReminderProvider } from '@/notifications/Reminders';
 
 export default function RootLayout() {
   return <SafeAreaProvider>
@@ -17,7 +18,7 @@ export default function RootLayout() {
 function SessionApp() {
   const { session } = useAuth();
   return <GenealogyProvider key={session?.user.id ?? 'guest'}>
-    <StatusBar style={session ? 'dark' : 'light'} /><AppStack />
+    <ReminderProvider><StatusBar style={session ? 'dark' : 'light'} /><AppStack /></ReminderProvider>
   </GenealogyProvider>;
 }
 
