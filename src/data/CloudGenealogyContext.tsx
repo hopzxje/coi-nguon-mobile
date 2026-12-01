@@ -3,7 +3,6 @@ import { useAuth } from '@/auth/AuthContext';
 import { supabase } from '@/auth/supabase';
 import { Account, AddedPerson, GenealogyContext, GenealogyContextValue } from './GenealogyContract';
 import { Genealogy, PersonInput } from './types';
-import { sampleGenealogy } from './sample';
 
 const emptyGenealogy: Genealogy = { clanName: 'Dòng họ của tôi', origin: '', people: [] };
 
@@ -84,8 +83,6 @@ export function CloudGenealogyProvider({ children }: { children: React.ReactNode
     },
     updatePerson: async (id, input) => save((current) => ({ ...current, people: current.people.map((person) => person.id === id ? { ...input, id } : person) })),
     updateClan: async (clanName, origin) => save((current) => ({ ...current, clanName, origin })),
-    resetSample: async () => save(() => sampleGenealogy),
-    startFresh: async () => save(() => emptyGenealogy),
   }), [data, ready, storageError, account, refresh, save]);
 
   return <GenealogyContext.Provider value={value}>{children}</GenealogyContext.Provider>;

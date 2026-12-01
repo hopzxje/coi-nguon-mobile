@@ -20,13 +20,13 @@ export default function PeopleScreen() {
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <View style={styles.header}>
       <View><Text style={styles.kicker}>TRA CỨU DÒNG HỌ</Text><Text style={styles.title}>Thành viên</Text></View>
-      {canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm người" onPress={() => router.push('/person/form')} style={styles.add}><Text style={{ color: colors.forest, fontWeight: '700', fontSize: 12 }}>Thêm</Text></Pressable>}
+      {canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm người" onPress={() => router.push('/person/form')} style={styles.add}><Ionicons name="add" size={23} color={colors.forest} /></Pressable>}
     </View>
-    <View style={styles.search}><Ionicons name="search-outline" size={19} color={colors.muted} /><TextInput style={styles.searchInput} value={query} onChangeText={setQuery} placeholder="Tìm theo tên, không cần dấu..." placeholderTextColor={colors.muted} autoCorrect={false} accessibilityLabel="Tìm thành viên" />{query ? <Pressable accessibilityRole="button" accessibilityLabel="Xóa tìm kiếm" onPress={() => setQuery('')}><Text style={{ color: colors.forest, fontWeight: '700', fontSize: 12 }}>Xóa</Text></Pressable> : null}</View>
+    <View style={styles.search}><Ionicons name="search-outline" size={19} color={colors.muted} /><TextInput style={styles.searchInput} value={query} onChangeText={setQuery} placeholder="Tìm theo tên, không cần dấu..." placeholderTextColor={colors.muted} autoCorrect={false} accessibilityLabel="Tìm thành viên" />{query ? <Pressable accessibilityRole="button" accessibilityLabel="Xóa tìm kiếm" onPress={() => setQuery('')}><Ionicons name="close-circle" size={19} color={colors.muted} /></Pressable> : null}</View>
     <View style={styles.controls}>
       <Text style={styles.count}>{people.length} người</Text>
-      <Pressable accessibilityRole="button" accessibilityState={{ checked: showSpouses }} onPress={() => setShowSpouses((value) => !value)} style={[styles.toggle, showSpouses && styles.toggleSelected]}>
-        <Text style={[styles.toggleText, showSpouses && styles.toggleTextSelected]}>Gồm phối ngẫu</Text>
+      <Pressable accessibilityRole="button" accessibilityState={{ checked: showSpouses }} onPress={() => setShowSpouses((value) => !value)} style={styles.toggle}>
+        <Ionicons name={showSpouses ? 'checkbox' : 'square-outline'} size={18} color={colors.leaf} /><Text style={styles.toggleText}>Gồm phối ngẫu</Text>
       </Pressable>
     </View>
     <FlatList data={people} keyExtractor={(person) => person.id} contentContainerStyle={styles.list} renderItem={({ item }) => <PersonRow person={item} people={data.people} />} ListEmptyComponent={<EmptyState icon="search-outline" title="Không tìm thấy thành viên" description="Thử một tên khác hoặc thêm người vào phả hệ." />} />
@@ -38,6 +38,7 @@ function PersonRow({ person, people }: { person: Person; people: Person[] }) {
   return <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/person/[id]', params: { id: person.id } })} style={({ pressed }) => [styles.row, pressed && { opacity: .7 }]}>
     <Avatar person={person} size={48} />
     <View style={{ flex: 1 }}><Text style={styles.rowName}>{person.name}</Text><Text style={styles.rowMeta}>{generation} · {lifeYears(person)}</Text></View>
+    <Ionicons name="chevron-forward" size={18} color={colors.muted} />
   </Pressable>;
 }
 
@@ -51,9 +52,7 @@ const styles = StyleSheet.create({
   searchInput: { flex: 1, height: 48, color: colors.ink, fontSize: 14 },
   controls: { marginHorizontal: spacing.page, marginTop: 15, marginBottom: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   count: { color: colors.muted, fontSize: 12, fontWeight: '700' },
-  toggle: { minHeight: 36, paddingHorizontal: 11, borderRadius: 10, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  toggleSelected: { backgroundColor: colors.mint, borderColor: colors.leaf },
-  toggleText: { color: colors.muted, fontSize: 12, fontWeight: '700' }, toggleTextSelected: { color: colors.forest },
+  toggle: { flexDirection: 'row', alignItems: 'center', gap: 5 }, toggleText: { color: colors.leaf, fontSize: 12, fontWeight: '700' },
   list: { paddingHorizontal: spacing.page, paddingBottom: 24, flexGrow: 1 },
   row: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 16, padding: 13, marginBottom: 9, flexDirection: 'row', alignItems: 'center', gap: 12 },
   rowName: { color: colors.ink, fontSize: 15, fontWeight: '800' }, rowMeta: { color: colors.muted, fontSize: 12, marginTop: 4 },

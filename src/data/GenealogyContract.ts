@@ -15,8 +15,6 @@ export type GenealogyContextValue = {
   addPerson: (input: PersonInput) => Promise<AddedPerson>;
   updatePerson: (id: string, input: PersonInput) => Promise<void>;
   updateClan: (clanName: string, origin: string) => Promise<void>;
-  resetSample: () => Promise<void>;
-  startFresh: () => Promise<void>;
 };
 
 export const GenealogyContext = createContext<GenealogyContextValue | null>(null);

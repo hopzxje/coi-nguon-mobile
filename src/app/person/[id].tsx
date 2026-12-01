@@ -25,7 +25,7 @@ export default function PersonScreen() {
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <View style={styles.nav}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.navButton} onPress={() => router.back()}><Text style={{ color: colors.forest, fontWeight: '700', fontSize: 12 }}>Về</Text></Pressable><Text style={styles.navTitle}>Hồ sơ thành viên</Text>{canEdit ? <Pressable accessibilityRole="button" accessibilityLabel="Sửa hồ sơ" style={styles.navButton} onPress={() => router.push({ pathname: '/person/form', params: { id: person.id } })}><Text style={{ color: colors.forest, fontWeight: '700', fontSize: 12 }}>Sửa</Text></Pressable> : <View style={styles.navButton} />}</View>
+      <View style={styles.nav}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.navButton} onPress={() => router.back()}><Ionicons name="arrow-back" size={20} color={colors.forest} /></Pressable><Text style={styles.navTitle}>Hồ sơ thành viên</Text>{canEdit ? <Pressable accessibilityRole="button" accessibilityLabel="Sửa hồ sơ" style={styles.navButton} onPress={() => router.push({ pathname: '/person/form', params: { id: person.id } })}><Ionicons name="create-outline" size={20} color={colors.forest} /></Pressable> : <View style={styles.navButton} />}</View>
       <View style={styles.profile}>
         <Avatar person={person} size={80} />
         <Text style={styles.role}>{person.inClan ? `THẾ HỆ THỨ ${generation}` : 'NGƯỜI PHỐI NGẪU'}</Text>
@@ -58,7 +58,7 @@ export default function PersonScreen() {
 }
 
 function Fact({ label, value }: { label: string; value: string }) { return <View style={styles.fact}><Text style={styles.factValue}>{value}</Text><Text style={styles.factLabel}>{label}</Text></View>; }
-function Relative({ person }: { person: Person }) { return <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/person/[id]', params: { id: person.id } })} style={styles.relative}><Avatar person={person} size={39} /><View style={{ flex: 1 }}><Text style={styles.relativeName}>{person.name}</Text><Text style={styles.relativeYears}>{lifeYears(person)}</Text></View></Pressable>; }
+function Relative({ person }: { person: Person }) { return <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/person/[id]', params: { id: person.id } })} style={styles.relative}><Avatar person={person} size={39} /><View style={{ flex: 1 }}><Text style={styles.relativeName}>{person.name}</Text><Text style={styles.relativeYears}>{lifeYears(person)}</Text></View><Ionicons name="chevron-forward" size={17} color={colors.muted} /></Pressable>; }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background }, content: { paddingHorizontal: spacing.page, paddingBottom: 24 },

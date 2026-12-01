@@ -8,20 +8,20 @@ import { ActionButton, SectionTitle } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 
 export default function SettingsScreen() {
-  const { data, updateClan, startFresh, resetSample, storageError, cloud, account, canEdit, refresh } = useGenealogy();
+  const { data, updateClan, storageError, account, canEdit, refresh } = useGenealogy();
   const { signOut } = useAuth();
   const [clanName, setClanName] = useState(data.clanName);
   const [origin, setOrigin] = useState(data.origin);
 
   async function save() {
     if (!clanName.trim()) { Alert.alert('Thiếu tên dòng họ', 'Hãy nhập tên trước khi lưu.'); return; }
-    try { await updateClan(clanName.trim(), origin.trim()); Alert.alert('Đã lưu', cloud ? 'Thông tin dòng họ đã được cập nhật cho mọi thành viên.' : 'Thông tin dòng họ đã được cập nhật trên máy này.'); }
+    try { await updateClan(clanName.trim(), origin.trim()); Alert.alert('Đã lưu', 'Thông tin dòng họ đã được cập nhật cho mọi thành viên.'); }
     catch (cause) { Alert.alert('Không lưu được', cause instanceof Error ? cause.message : 'Vui lòng thử lại.'); }
   }
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <Text style={styles.kicker}>CỘI NGUỒN</Text><Text style={styles.title}>{cloud ? 'Cấu hình hệ thống' : 'Cài đặt'}</Text><Text style={styles.description}>Chỉnh thông tin chung cho phả hệ của dòng họ.</Text>
+      <Text style={styles.kicker}>CỘI NGUỒN</Text><Text style={styles.title}>Cấu hình hệ thống</Text><Text style={styles.description}>Chỉnh thông tin chung cho phả hệ của dòng họ.</Text>
       <View style={styles.section}><SectionTitle title="Dòng họ của bạn" />
         <View style={styles.card}>
           <Text style={styles.label}>TÊN DÒNG HỌ</Text><TextInput editable={canEdit} value={clanName} onChangeText={setClanName} placeholder="Ví dụ: Dòng họ Nguyễn" placeholderTextColor={colors.muted} style={styles.input} accessibilityLabel="Tên dòng họ" />
@@ -29,24 +29,17 @@ export default function SettingsScreen() {
           {canEdit && <ActionButton label="Lưu thông tin" icon="checkmark" onPress={save} />}
         </View>
       </View>
-      {cloud && <View style={styles.section}><SectionTitle title="Tài khoản" /><View style={styles.card}>
+      <View style={styles.section}><SectionTitle title="Tài khoản" /><View style={styles.card}>
         <Text style={styles.infoTitle}>{account?.username}</Text>
         <Text style={styles.infoText}>{account?.role === 'admin' ? 'Quản trị viên · Có thể thêm và sửa gia phả' : 'Thành viên · Có thể xem gia phả'}</Text>
         <View style={styles.divider} />
-        <Pressable accessibilityRole="button" onPress={() => refresh()} style={styles.dangerRow}><Text style={[styles.dangerText, { color: colors.leaf }]}>Tải lại gia phả</Text></Pressable>
-        <Pressable accessibilityRole="button" onPress={() => signOut().catch(() => Alert.alert('Không đăng xuất được', 'Vui lòng thử lại.'))} style={styles.dangerRow}><Text style={styles.dangerText}>Đăng xuất</Text></Pressable>
-      </View></View>}
+        <Pressable accessibilityRole="button" onPress={() => refresh()} style={styles.dangerRow}><Ionicons name="sync-outline" size={20} color={colors.leaf} /><Text style={[styles.dangerText, { color: colors.leaf }]}>Tải lại gia phả</Text><Ionicons name="chevron-forward" size={17} color={colors.muted} /></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => signOut().catch(() => Alert.alert('Không đăng xuất được', 'Vui lòng thử lại.'))} style={styles.dangerRow}><Ionicons name="log-out-outline" size={20} color={colors.danger} /><Text style={styles.dangerText}>Đăng xuất</Text><Ionicons name="chevron-forward" size={17} color={colors.muted} /></Pressable>
+      </View></View>
       <View style={styles.section}><SectionTitle title="Dữ liệu" />
         <View style={styles.card}>
-          <View style={styles.infoRow}><View style={styles.infoIcon}><Ionicons name={cloud ? 'cloud-outline' : 'phone-portrait-outline'} size={19} color={colors.leaf} /></View><View style={{ flex: 1 }}><Text style={styles.infoTitle}>{cloud ? 'Gia phả dùng chung' : 'Lưu trên thiết bị'}</Text><Text style={styles.infoText}>{cloud ? 'Thành viên có tài khoản xem cùng một gia phả. Admin quản lý nội dung.' : 'Thay đổi được giữ trên máy này. Chưa có đồng bộ hoặc sao lưu.'}</Text></View></View>
+          <View style={styles.infoRow}><View style={styles.infoIcon}><Ionicons name="cloud-outline" size={19} color={colors.leaf} /></View><View style={{ flex: 1 }}><Text style={styles.infoTitle}>Gia phả dùng chung</Text><Text style={styles.infoText}>Thành viên có tài khoản xem cùng một gia phả. Admin quản lý nội dung.</Text></View></View>
           {!!storageError && <Text style={styles.error}>{storageError}</Text>}
-          {!cloud && <><View style={styles.divider} />
-          <Pressable accessibilityRole="button" style={styles.dangerRow} onPress={() => Alert.alert('Bắt đầu gia phả mới?', 'Toàn bộ dữ liệu hiện tại trên máy sẽ được thay bằng một phả hệ trống. Không thể hoàn tác.', [{ text: 'Hủy', style: 'cancel' }, { text: 'Tạo mới', style: 'destructive', onPress: () => { startFresh(); setClanName('Dòng họ của tôi'); setOrigin(''); } }])}>
-            <Text style={styles.dangerText}>Tạo phả hệ trống</Text>
-          </Pressable>
-          <Pressable accessibilityRole="button" style={styles.dangerRow} onPress={() => Alert.alert('Khôi phục dữ liệu mẫu?', 'Toàn bộ dữ liệu hiện tại trên máy sẽ được thay bằng dữ liệu ví dụ. Không thể hoàn tác.', [{ text: 'Hủy', style: 'cancel' }, { text: 'Khôi phục', style: 'destructive', onPress: () => { resetSample(); setClanName('Dòng họ mẫu'); setOrigin('Nam Định'); } }])}>
-            <Text style={styles.dangerText}>Khôi phục dữ liệu mẫu</Text>
-          </Pressable></>}
         </View>
       </View>
       <Text style={styles.footer}>CỘI NGUỒN · BẢN ĐẦU TIÊN</Text>

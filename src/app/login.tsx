@@ -48,7 +48,7 @@ export default function LoginScreen() {
             <View style={[styles.field, focused === 'password' && styles.fieldFocused]}>
               <Ionicons name="lock-closed-outline" size={19} color={focused === 'password' ? colors.forest : colors.muted} />
               <TextInput value={password} onChangeText={(value) => { setPassword(value); setError(''); }} onFocus={() => setFocused('password')} onBlur={() => setFocused(null)} secureTextEntry={!visible} autoCapitalize="none" placeholder="Nhập mật khẩu" placeholderTextColor={colors.muted} style={styles.fieldInput} accessibilityLabel="Mật khẩu" />
-              <Pressable accessibilityRole="button" accessibilityLabel={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} onPress={() => setVisible((value) => !value)} style={styles.eyeButton}><Text style={{ color: colors.forest, fontWeight: '700', fontSize: 12 }}>{visible ? 'Ẩn' : 'Hiện'}</Text></Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} onPress={() => setVisible((value) => !value)} style={styles.eyeButton}><Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={21} color={colors.leaf} /></Pressable>
             </View>
             {!!error && <Text style={styles.error}>{error}</Text>}
             {!cloudConfigured && !error && <Text style={styles.error}>Ứng dụng chưa được kết nối Supabase. Hãy kiểm tra cấu hình môi trường.</Text>}

@@ -24,9 +24,9 @@ export default function ManageScreen() {
       <View style={styles.section}>
         <SectionTitle title="Vừa thêm gần đây" />
         {recent.length ? recent.map((person) => <Pressable key={person.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/person/[id]', params: { id: person.id } })} style={styles.row}>
-          <View style={styles.avatar}><Text style={styles.avatarText}>{person.name.trim().charAt(0).toUpperCase()}</Text></View>
+          <View style={styles.avatar}><Ionicons name="person-outline" size={20} color={colors.leaf} /></View>
           <View style={styles.rowInfo}><Text style={styles.name}>{person.name}</Text><Text style={styles.meta}>{person.inClan ? 'Người trong họ' : 'Người phối ngẫu'}{person.birthYear ? ` · ${person.birthYear}` : ''}</Text></View>
-
+          <Ionicons name="chevron-forward" size={18} color={colors.muted} />
         </Pressable>) : <Text style={styles.empty}>Chưa có hồ sơ nào. Hãy thêm người đầu tiên vào phả hệ.</Text>}
       </View>
     </ScrollView>
@@ -46,7 +46,6 @@ const styles = StyleSheet.create({
   section: { marginTop: 30 },
   row: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 15, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 8 },
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: colors.forest, fontWeight: '800', fontSize: 16 },
   rowInfo: { flex: 1 }, name: { color: colors.ink, fontWeight: '700', fontSize: 14 }, meta: { color: colors.muted, fontSize: 12, marginTop: 3 },
   empty: { color: colors.muted, fontSize: 13, lineHeight: 20 },
 });

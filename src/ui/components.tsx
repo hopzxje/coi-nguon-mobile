@@ -20,11 +20,12 @@ export function Avatar({ person, size = 46 }: { person?: Person; size?: number }
   );
 }
 
-export function ActionButton({ label, onPress, subtle = false }: {
+export function ActionButton({ label, onPress, icon, subtle = false }: {
   label: string; onPress: () => void; icon?: keyof typeof Ionicons.glyphMap; subtle?: boolean;
 }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.button, subtle && styles.buttonSubtle, pressed && { opacity: .82 }]}>
+      {icon && <Ionicons name={icon} size={18} color={subtle ? colors.forest : colors.white} />}
       <Text style={[styles.buttonText, subtle && { color: colors.forest }]}>{label}</Text>
     </Pressable>
   );
@@ -33,7 +34,7 @@ export function ActionButton({ label, onPress, subtle = false }: {
 export function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return <View style={styles.sectionHead}>
     <Text style={styles.sectionTitle}>{title}</Text>
-    {action && onAction && <Pressable accessibilityRole="button" onPress={onAction}><Text style={styles.sectionAction}>{action}</Text></Pressable>}
+    {action && onAction && <Pressable accessibilityRole="button" onPress={onAction}><Text style={styles.sectionAction}>{action}  →</Text></Pressable>}
   </View>;
 }
 

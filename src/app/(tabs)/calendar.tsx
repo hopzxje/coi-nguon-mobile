@@ -51,9 +51,9 @@ export default function CalendarScreen() {
 
       <View style={styles.calendarCard}>
         <View style={styles.monthBar}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Tháng trước" onPress={() => changeMonth(-1)} style={styles.arrow}><Text style={{ color: colors.forest, fontWeight: '700', fontSize: 12 }}>Trước</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Tháng trước" onPress={() => changeMonth(-1)} style={styles.arrow}><Ionicons name="chevron-back" size={20} color={colors.forest} /></Pressable>
           <View style={styles.monthTitleWrap}><Text style={styles.monthTitle}>Tháng {month + 1}, {year}</Text><Text style={styles.monthSubtitle}>DƯƠNG LỊCH</Text></View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Tháng sau" onPress={() => changeMonth(1)} style={styles.arrow}><Text style={{ color: colors.forest, fontWeight: '700', fontSize: 12 }}>Sau</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Tháng sau" onPress={() => changeMonth(1)} style={styles.arrow}><Ionicons name="chevron-forward" size={20} color={colors.forest} /></Pressable>
         </View>
         <View style={styles.weekRow}>{weekDays.map((day, index) => <Text key={day} style={[styles.weekLabel, index === 6 && styles.sunday]}>{day}</Text>)}</View>
         <View style={styles.grid}>{days.map((item, index) => {
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   description: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 9, marginBottom: 20 },
   calendarCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 13 },
   monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13, paddingHorizontal: 4 },
-  arrow: { minWidth: 48, height: 38, paddingHorizontal: 5, borderRadius: 12, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
+  arrow: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
   monthTitleWrap: { alignItems: 'center' }, monthTitle: { color: colors.ink, fontSize: 18, fontWeight: '800' },
   monthSubtitle: { color: colors.leaf, fontSize: 9, fontWeight: '800', letterSpacing: 1.3, marginTop: 3 },
   weekRow: { flexDirection: 'row', paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.line },

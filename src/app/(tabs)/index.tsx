@@ -22,8 +22,8 @@ export default function HomeScreen() {
         <View style={styles.brandMark}><Ionicons name="leaf-outline" size={22} color={colors.paper} /></View>
         <View style={{ flex: 1 }}><Eyebrow>CỘI NGUỒN</Eyebrow><Text style={styles.greeting}>Gìn giữ mạch nguồn</Text></View>
         {canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm thành viên" style={styles.topAdd} onPress={() => router.push('/person/form')}>
-
-        <Text style={{ color: colors.forest, fontWeight: '700', fontSize: 12 }}>Thêm</Text></Pressable>}
+          <Ionicons name="add" size={24} color={colors.forest} />
+        </Pressable>}
       </View>
 
       <View style={styles.hero}>
@@ -32,7 +32,7 @@ export default function HomeScreen() {
         <Text style={styles.heroTitle}>{data.clanName}</Text>
         <Text style={styles.heroSub}>{data.origin ? `Khởi nguồn từ ${data.origin}` : 'Nơi lưu giữ câu chuyện của mỗi thế hệ'}</Text>
         <Pressable accessibilityRole="button" onPress={() => router.push('/tree')} style={styles.heroLink}>
-          <Text style={styles.heroLinkText}>Xem phả hệ tổng quát</Text>
+          <Text style={styles.heroLinkText}>Xem phả hệ tổng quát</Text><Ionicons name="arrow-forward" size={18} color={colors.forest} />
         </Pressable>
       </View>
 
@@ -51,7 +51,7 @@ export default function HomeScreen() {
           <Pressable key={person.id} accessibilityRole="button" onPress={() => router.push({ pathname: '/tree', params: { branch: person.id } })} style={styles.branch}>
             <View style={styles.branchNumber}><Text style={styles.branchNumberText}>{String(index + 1).padStart(2, '0')}</Text></View>
             <View style={{ flex: 1 }}><Text style={styles.branchTitle}>{roots.length > 1 ? 'Nhánh' : 'Chi'} {person.name}</Text><Text style={styles.branchMeta}>{buildTreeLayout(data.people, person.id).memberCount} người · Từ đời {generationOf(person, data.people)}</Text></View>
-
+            <Ionicons name="chevron-forward" size={19} color={colors.muted} />
           </Pressable>
         )) : <Text style={styles.hint}>Thêm con cháu của vị thủy tổ để tạo các chi.</Text>}
       </View>
@@ -61,7 +61,7 @@ export default function HomeScreen() {
         {firstRoot ? <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/person/[id]', params: { id: firstRoot.id } })} style={styles.founder}>
           <Avatar person={firstRoot} size={56} />
           <View style={{ flex: 1 }}><Text style={styles.founderName}>{firstRoot.name}</Text><Text style={styles.founderMeta}>Đời thứ nhất · {lifeYears(firstRoot)}</Text></View>
-
+          <Ionicons name="arrow-forward" size={20} color={colors.leaf} />
         </Pressable> : <Text style={styles.hint}>Chưa có thành viên trong phả hệ.</Text>}
       </View>
       {canEdit && <ActionButton label="Thêm thành viên" icon="person-add-outline" onPress={() => router.push('/person/form')} />}

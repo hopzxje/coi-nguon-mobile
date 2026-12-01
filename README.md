@@ -26,7 +26,7 @@ Khởi tạo Supabase project `aruqfkxzevrmovgmkwwm`:
 3. Với project khác, thay email trong [bootstrap-admin.sql](supabase/bootstrap-admin.sql) rồi chạy SQL Editor để liên kết admin với gia phả. Sau đó đăng nhập trong app bằng email admin và mật khẩu vừa tạo.
 4. Khởi động lại `npx expo start --clear` sau khi đổi `.env.local`.
 
-Dữ liệu cục bộ đã nhập trước đó vẫn nằm trên thiết bị. Cấu hình Supabase chưa tự nhập dữ liệu cũ vào cơ sở dữ liệu chung; cần chuyển riêng sau khi tài khoản admin hoạt động. Ảnh chân dung cục bộ cũng chưa đồng bộ lên Supabase.
+Ứng dụng chỉ hiển thị gia phả lấy từ Supabase. Dữ liệu từng lưu trên thiết bị trước đây không tự chuyển lên cơ sở dữ liệu chung; cần chuyển riêng nếu muốn giữ lại. Ảnh chân dung cục bộ cũng chưa đồng bộ lên Supabase.
 
 ## Bản đầu có gì
 
