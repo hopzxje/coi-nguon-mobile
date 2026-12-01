@@ -65,7 +65,7 @@ export default function HomeScreen() {
         </Pressable> : <Text style={styles.hint}>Chưa có thành viên trong phả hệ.</Text>}
       </View>
       {canEdit && <ActionButton label="Thêm thành viên" icon="person-add-outline" onPress={() => router.push('/person/form')} />}
-      <Text style={styles.sampleNote}>Dữ liệu hiện tại là ví dụ minh họa. Bạn có thể sửa tên dòng họ và từng hồ sơ.</Text>
+      {!data.people.length && <Text style={styles.sampleNote}>Gia phả chưa có thành viên. Admin sẽ bổ sung hồ sơ cho dòng họ.</Text>}
     </ScrollView>
   </SafeAreaView>;
 }

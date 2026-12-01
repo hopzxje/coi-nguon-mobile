@@ -21,7 +21,7 @@ export default function SettingsScreen() {
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <Text style={styles.kicker}>CỘI NGUỒN</Text><Text style={styles.title}>Cài đặt</Text><Text style={styles.description}>Chỉnh thông tin chung cho phả hệ của dòng họ.</Text>
+      <Text style={styles.kicker}>CỘI NGUỒN</Text><Text style={styles.title}>{cloud ? 'Cấu hình hệ thống' : 'Cài đặt'}</Text><Text style={styles.description}>Chỉnh thông tin chung cho phả hệ của dòng họ.</Text>
       <View style={styles.section}><SectionTitle title="Dòng họ của bạn" />
         <View style={styles.card}>
           <Text style={styles.label}>TÊN DÒNG HỌ</Text><TextInput editable={canEdit} value={clanName} onChangeText={setClanName} placeholder="Ví dụ: Dòng họ Nguyễn" placeholderTextColor={colors.muted} style={styles.input} accessibilityLabel="Tên dòng họ" />
