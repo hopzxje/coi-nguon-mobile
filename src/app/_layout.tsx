@@ -16,7 +16,7 @@ export default function RootLayout() {
 function SessionApp() {
   const { session } = useAuth();
   return <GenealogyProvider key={session?.user.id ?? 'guest'}>
-    <StatusBar style="dark" /><AppStack />
+    <StatusBar style={session ? 'dark' : 'light'} /><AppStack />
   </GenealogyProvider>;
 }
 
