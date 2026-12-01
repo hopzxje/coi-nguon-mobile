@@ -32,9 +32,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     signIn: async (username, password) => {
       if (!supabase) throw new Error('Chưa cấu hình Supabase.');
       const name = username.trim().toLowerCase();
-      if (!/^[a-z0-9]+$/.test(name)) throw new Error('Tên đăng nhập chỉ gồm chữ không dấu và số.');
+      const isEmail = name.includes('@');
+      if (isEmail ? !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(name) : !/^[a-z0-9]+$/.test(name)) {
+        throw new Error('Tên đăng nhập hoặc email chưa hợp lệ.');
+      }
       const { error } = await supabase.auth.signInWithPassword({
-        email: accountEmail(name),
+        email: isEmail ? name : accountEmail(name),
         password: /^\d{4}$/.test(password) ? initialPassword(password) : password,
       });
       if (error) throw new Error('Tên đăng nhập hoặc mật khẩu không đúng.');

@@ -9,11 +9,12 @@ npm install
 npx expo start
 ```
 
-Mở Expo Go trên điện thoại và quét mã QR. Máy tính và điện thoại cần cùng mạng. Dự án có `.env.local` trỏ tới Supabase của Cội Nguồn. Bảng và hai Edge Functions đã được triển khai; cần tạo tài khoản admin trước khi đăng nhập được.
+Mở Expo Go trên điện thoại và quét mã QR. Máy tính và điện thoại cần cùng mạng. Dự án có `.env.local` trỏ tới Supabase của Cội Nguồn. Bảng, hai Edge Functions và tài khoản admin đã được khởi tạo.
 
 ## Đăng nhập và Supabase
 
 - Tên đăng nhập thành viên: họ tên không dấu, viết liền với năm sinh (ví dụ `nguyenvanminh1985`). Nếu trùng, hệ thống thêm `2`, `3`... ở cuối.
+- Admin đăng nhập bằng email đã tạo trong Supabase và mật khẩu riêng do admin đặt.
 - Mật khẩu nhập lần đầu là năm sinh gồm 4 chữ số; ứng dụng buộc đổi mật khẩu ngay sau khi đăng nhập. Mật khẩu năm sinh dễ đoán, nên admin chỉ cấp riêng cho thành viên và yêu cầu họ đổi ngay.
 - Admin thêm người còn sống để tạo hồ sơ và tài khoản cùng lúc. Chỉ admin sửa gia phả; thành viên xem.
 - `.env.local` chỉ chứa URL và khóa publishable. Không đặt secret hoặc service role key trong ứng dụng.
@@ -21,8 +22,8 @@ Mở Expo Go trên điện thoại và quét mã QR. Máy tính và điện tho�
 Khởi tạo Supabase project `aruqfkxzevrmovgmkwwm`:
 
 1. Schema từ [schema.sql](supabase/schema.sql) và hai Edge Functions `create-member`, `change-password` đã triển khai lên project. Các hàm dùng biến môi trường do Supabase cấp: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
-2. Tạo người dùng admin trong Authentication > Users với email `admin@members.example.com`, mật khẩu mạnh do bạn chọn và bật Auto confirm user.
-3. Chạy [bootstrap-admin.sql](supabase/bootstrap-admin.sql) trong SQL Editor để liên kết admin với gia phả. Sau đó đăng nhập trong app bằng tên `admin` và mật khẩu vừa tạo.
+2. Tài khoản admin đã được tạo và liên kết với gia phả. Nếu dựng project khác, tạo người dùng admin trong Authentication > Users với mật khẩu mạnh và bật Auto confirm user.
+3. Với project khác, thay email trong [bootstrap-admin.sql](supabase/bootstrap-admin.sql) rồi chạy SQL Editor để liên kết admin với gia phả. Sau đó đăng nhập trong app bằng email admin và mật khẩu vừa tạo.
 4. Khởi động lại `npx expo start --clear` sau khi đổi `.env.local`.
 
 Dữ liệu cục bộ đã nhập trước đó vẫn nằm trên thiết bị. Cấu hình Supabase chưa tự nhập dữ liệu cũ vào cơ sở dữ liệu chung; cần chuyển riêng sau khi tài khoản admin hoạt động. Ảnh chân dung cục bộ cũng chưa đồng bộ lên Supabase.

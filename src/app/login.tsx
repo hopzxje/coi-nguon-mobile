@@ -14,7 +14,7 @@ export default function LoginScreen() {
   const [error, setError] = useState('');
 
   async function submit() {
-    if (!username.trim() || !password) { setError('Hãy nhập tên đăng nhập và mật khẩu.'); return; }
+    if (!username.trim() || !password) { setError('Hãy nhập tên đăng nhập hoặc email và mật khẩu.'); return; }
     setBusy(true); setError('');
     try { await signIn(username, password); }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Không đăng nhập được.'); }
@@ -28,8 +28,8 @@ export default function LoginScreen() {
       <Text style={styles.title}>Đăng nhập</Text>
       <Text style={styles.description}>Xem phả hệ của dòng họ bằng tài khoản admin đã cấp cho bạn.</Text>
       <View style={styles.card}>
-        <Text style={styles.label}>TÊN ĐĂNG NHẬP</Text>
-        <TextInput value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} textContentType="username" placeholder="Ví dụ: nguyenvanminh1985" placeholderTextColor={colors.muted} style={styles.input} accessibilityLabel="Tên đăng nhập" />
+        <Text style={styles.label}>TÊN ĐĂNG NHẬP HOẶC EMAIL ADMIN</Text>
+        <TextInput value={username} onChangeText={setUsername} autoCapitalize="none" autoCorrect={false} textContentType="username" placeholder="Ví dụ: nguyenvanminh1985" placeholderTextColor={colors.muted} style={styles.input} accessibilityLabel="Tên đăng nhập hoặc email admin" />
         <Text style={styles.label}>MẬT KHẨU</Text>
         <View style={styles.passwordRow}><TextInput value={password} onChangeText={setPassword} secureTextEntry={!visible} autoCapitalize="none" placeholder="Mật khẩu được admin cấp" placeholderTextColor={colors.muted} style={styles.passwordInput} accessibilityLabel="Mật khẩu" /><Pressable accessibilityRole="button" accessibilityLabel={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} onPress={() => setVisible((value) => !value)}><Ionicons name={visible ? 'eye-off-outline' : 'eye-outline'} size={21} color={colors.muted} /></Pressable></View>
         {!!error && <Text style={styles.error}>{error}</Text>}

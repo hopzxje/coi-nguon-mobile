@@ -1,15 +1,16 @@
 -- Run in the Supabase SQL Editor after creating and auto-confirming
--- admin@members.example.com in Authentication > Users.
+-- an admin account in Authentication > Users.
+-- Replace REPLACE_WITH_ADMIN_EMAIL with the email used for that account.
 do $$
 declare
   admin_id uuid;
   new_clan_id uuid;
 begin
   select id into admin_id from auth.users
-  where email = 'admin@members.example.com';
+  where email = 'REPLACE_WITH_ADMIN_EMAIL';
 
   if admin_id is null then
-    raise exception 'Create admin@members.example.com in Authentication > Users first';
+    raise exception 'Create and confirm the admin user in Authentication > Users first';
   end if;
 
   if exists (select 1 from public.accounts where user_id = admin_id) then
