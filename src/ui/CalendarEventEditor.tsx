@@ -21,8 +21,8 @@ export function CalendarEventEditor({ selected, lunar, event, onClose, onSave, o
   const [day, setDay] = useState(String(event?.day ?? selected.getDate()));
   const [month, setMonth] = useState(String(event?.month ?? selected.getMonth() + 1));
   const [year, setYear] = useState(String(event?.year ?? (event?.calendar === 'lunar' ? lunar.year : selected.getFullYear())));
-  const [annual, setAnnual] = useState(event?.year === null);
-  const [isLeap, setIsLeap] = useState(event?.isLeap ?? false);
+  const [annual, setAnnual] = useState(event ? event.year === null : true);
+  const [isLeap, setIsLeap] = useState(event?.year === null ? false : event?.isLeap ?? false);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState('');
@@ -32,7 +32,7 @@ export function CalendarEventEditor({ selected, lunar, event, onClose, onSave, o
     setDay(String(value === 'solar' ? selected.getDate() : lunar.day));
     setMonth(String(value === 'solar' ? selected.getMonth() + 1 : lunar.month));
     setYear(String(value === 'solar' ? selected.getFullYear() : lunar.year));
-    setIsLeap(value === 'lunar' && lunar.isLeap);
+    setIsLeap(value === 'lunar' && !annual && lunar.isLeap);
     setError('');
   }
 
@@ -60,7 +60,7 @@ export function CalendarEventEditor({ selected, lunar, event, onClose, onSave, o
     }
     setBusy(true);
     try {
-      await onSave({ id: event?.id ?? `event-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title: title.trim(), note: note.trim(), calendar, day: nextDay, month: nextMonth, year: annual ? null : nextYear, isLeap: calendar === 'lunar' && isLeap });
+      await onSave({ id: event?.id ?? `event-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title: title.trim(), note: note.trim(), calendar, day: nextDay, month: nextMonth, year: annual ? null : nextYear, isLeap: calendar === 'lunar' && !annual && isLeap });
       onClose();
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Không lưu được sự kiện.'); }
     finally { setBusy(false); }
@@ -85,8 +85,10 @@ export function CalendarEventEditor({ selected, lunar, event, onClose, onSave, o
           <View style={styles.choices}>{(['solar', 'lunar'] as const).map((value) => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: calendar === value }} onPress={() => chooseCalendar(value)} style={[styles.choice, calendar === value && styles.choiceSelected]}><Text style={[styles.choiceText, calendar === value && styles.choiceTextSelected]}>{value === 'solar' ? 'Dương lịch' : 'Âm lịch'}</Text></Pressable>)}</View>
           <Text style={styles.label}>NGÀY · THÁNG · NĂM</Text>
           <View style={styles.dateFields}><TextInput value={day} onChangeText={setDay} placeholder="Ngày" keyboardType="number-pad" maxLength={2} style={styles.dateInput} accessibilityLabel="Ngày" /><TextInput value={month} onChangeText={setMonth} placeholder="Tháng" keyboardType="number-pad" maxLength={2} style={styles.dateInput} accessibilityLabel="Tháng" /><TextInput value={annual ? '' : year} onChangeText={setYear} placeholder={annual ? 'Hằng năm' : 'Năm'} keyboardType="number-pad" maxLength={4} editable={!annual} style={[styles.dateInput, annual && styles.disabledInput]} accessibilityLabel="Năm" /></View>
-          <Pressable accessibilityRole="button" accessibilityState={{ checked: annual }} onPress={() => setAnnual(!annual)} style={styles.option}><Text style={styles.optionText}>Lặp lại hằng năm</Text><Text style={styles.optionValue}>{annual ? 'Có' : 'Không'}</Text></Pressable>
-          {calendar === 'lunar' && <><Pressable accessibilityRole="button" accessibilityState={{ checked: isLeap }} onPress={() => setIsLeap(!isLeap)} style={styles.option}><Text style={styles.optionText}>Tháng nhuận</Text><Text style={styles.optionValue}>{isLeap ? 'Có' : 'Không'}</Text></Pressable><Text style={styles.helpText}>{isLeap ? 'Chỉ hiện vào tháng nhuận cùng số. Năm không có tháng nhuận này sẽ không hiện sự kiện.' : 'Hiện vào tháng âm bình thường, kể cả khi năm đó có thêm tháng nhuận cùng số.'}</Text></>}
+          <Pressable accessibilityRole="button" accessibilityState={{ checked: annual }} onPress={() => { setAnnual(!annual); setIsLeap(false); }} style={styles.option}><Text style={styles.optionText}>Lặp lại hằng năm</Text><Text style={styles.optionValue}>{annual ? 'Có' : 'Không'}</Text></Pressable>
+          {calendar === 'lunar' && (annual
+            ? <Text style={styles.helpText}>Ngày âm cố định chỉ hiện một lần mỗi năm ở tháng thường. Tháng nhuận cùng số không tạo thêm sự kiện.</Text>
+            : <><Pressable accessibilityRole="button" accessibilityState={{ checked: isLeap }} onPress={() => setIsLeap(!isLeap)} style={styles.option}><Text style={styles.optionText}>Tháng nhuận</Text><Text style={styles.optionValue}>{isLeap ? 'Có' : 'Không'}</Text></Pressable><Text style={styles.helpText}>Chọn Có chỉ khi sự kiện này thuộc tháng nhuận của năm đã nhập.</Text></>)}
           <Text style={styles.label}>GHI CHÚ</Text>
           <TextInput value={note} onChangeText={setNote} placeholder="Nội dung thêm (không bắt buộc)" placeholderTextColor={colors.muted} style={[styles.input, styles.noteInput]} multiline textAlignVertical="top" maxLength={500} accessibilityLabel="Ghi chú sự kiện" />
           {!!error && <Text style={styles.error}>{error}</Text>}
