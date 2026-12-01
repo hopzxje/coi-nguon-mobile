@@ -43,12 +43,6 @@ export default function CalendarScreen() {
     setSelected(new Date(next.getFullYear(), next.getMonth(), day));
   }
 
-  function goToday() {
-    const now = new Date();
-    setSelected(now);
-    setViewMonth(new Date(now.getFullYear(), now.getMonth(), 1));
-  }
-
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text style={styles.kicker}>CỘI NGUỒN · LỊCH VIỆT</Text>
@@ -79,7 +73,6 @@ export default function CalendarScreen() {
       </View>
 
       <View style={styles.detailCard}>
-        <View style={styles.detailHeading}><Ionicons name="sunny-outline" size={20} color={colors.gold} /><Text style={styles.detailEyebrow}>NGÀY ĐÃ CHỌN</Text><Pressable accessibilityRole="button" onPress={goToday} style={styles.todayButton}><Text style={styles.todayText}>Hôm nay</Text></Pressable></View>
         <Text style={styles.selectedDate}>{fullWeekDays[selected.getDay()]}, {selected.getDate()} tháng {selected.getMonth() + 1} năm {selected.getFullYear()}</Text>
         {selectedClanDate && <View style={styles.clanDetailBanner}><Ionicons name="sparkles" size={18} color={colors.gold} /><Text style={styles.clanDetailText}>{selectedClanDate.label.toUpperCase()} · NGÀY RẰM HỌ</Text></View>}
         <View style={styles.dateDivider} />
@@ -116,9 +109,7 @@ const styles = StyleSheet.create({
   legendDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.forest, marginLeft: 5 }, lunarDot: { backgroundColor: colors.muted }, clanLegendDot: { backgroundColor: colors.gold },
   legendText: { color: colors.muted, fontSize: 10 },
   detailCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 18, marginTop: 16 },
-  detailHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 }, detailEyebrow: { color: colors.leaf, fontSize: 10, fontWeight: '800', letterSpacing: 1.2, flex: 1 },
-  todayButton: { backgroundColor: colors.mint, paddingHorizontal: 11, paddingVertical: 7, borderRadius: 10 }, todayText: { color: colors.forest, fontSize: 11, fontWeight: '800' },
-  selectedDate: { color: colors.ink, fontSize: 18, fontWeight: '800', lineHeight: 25, marginTop: 11 },
+  selectedDate: { color: colors.ink, fontSize: 18, fontWeight: '800', lineHeight: 25 },
   clanDetailBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.goldLight, borderRadius: 11, paddingHorizontal: 11, paddingVertical: 10, marginTop: 13 },
   clanDetailText: { color: colors.gold, fontSize: 11, fontWeight: '800', flex: 1 },
   dateDivider: { height: 1, backgroundColor: colors.line, marginVertical: 16 },
