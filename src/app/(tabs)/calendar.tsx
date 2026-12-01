@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { getCanChiYear, lunarToSolar, solarToLunar } from '@tuquet/lunar';
+import { getCanChiYear, solarToLunar } from '@tuquet/lunar';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { clanDateFor, clanDates } from '@/data/clanDates';
+import { clanDateFor } from '@/data/clanDates';
 import { colors, spacing } from '@/ui/theme';
 
 const weekDays = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -49,13 +49,6 @@ export default function CalendarScreen() {
     setViewMonth(new Date(now.getFullYear(), now.getMonth(), 1));
   }
 
-  function goToClanDate(day: number, lunarMonth: number) {
-    const solar = lunarToSolar({ day, month: lunarMonth, year: lunarSelected.year });
-    const date = new Date(solar.year, solar.month - 1, solar.day);
-    setSelected(date);
-    setViewMonth(new Date(solar.year, solar.month - 1, 1));
-  }
-
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text style={styles.kicker}>CỘI NGUỒN · LỊCH VIỆT</Text>
@@ -83,18 +76,6 @@ export default function CalendarScreen() {
           </Pressable>;
         })}</View>
         <View style={styles.legend}><View style={styles.legendDot} /><Text style={styles.legendText}>Ngày dương</Text><View style={[styles.legendDot, styles.lunarDot]} /><Text style={styles.legendText}>Ngày âm</Text><View style={[styles.legendDot, styles.clanLegendDot]} /><Text style={styles.legendText}>Rằm họ</Text></View>
-      </View>
-
-      <View style={styles.clanDatesCard}>
-        <View style={styles.clanDatesHeading}><Ionicons name="sparkles-outline" size={18} color={colors.gold} /><Text style={styles.clanDatesTitle}>Ngày rằm họ</Text><Text style={styles.clanDatesYear}>Năm âm {lunarSelected.year}</Text></View>
-        {clanDates.map((date) => {
-          const solar = lunarToSolar({ day: date.day, month: date.month, year: lunarSelected.year });
-          return <Pressable key={`${date.day}-${date.month}`} accessibilityRole="button" accessibilityLabel={`Xem ${date.label}, ngày ${date.day} tháng ${date.month} âm lịch`} onPress={() => goToClanDate(date.day, date.month)} style={styles.clanDateRow}>
-            <View style={styles.clanDateBadge}><Text style={styles.clanDateBadgeText}>{date.day}/{date.month}</Text></View>
-            <View style={{ flex: 1 }}><Text style={styles.clanDateName}>{date.label}</Text><Text style={styles.clanDateSolar}>Dương lịch: {solar.day}/{solar.month}/{solar.year}</Text></View>
-            <Ionicons name="chevron-forward" size={17} color={colors.gold} />
-          </Pressable>;
-        })}
       </View>
 
       <View style={styles.detailCard}>
@@ -134,13 +115,6 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 11 },
   legendDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.forest, marginLeft: 5 }, lunarDot: { backgroundColor: colors.muted }, clanLegendDot: { backgroundColor: colors.gold },
   legendText: { color: colors.muted, fontSize: 10 },
-  clanDatesCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 16, paddingTop: 16, paddingBottom: 5, marginTop: 16 },
-  clanDatesHeading: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  clanDatesTitle: { color: colors.ink, fontSize: 15, fontWeight: '800', flex: 1 }, clanDatesYear: { color: colors.muted, fontSize: 11 },
-  clanDateRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 67, borderTopWidth: 1, borderTopColor: colors.line },
-  clanDateBadge: { width: 43, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.goldLight },
-  clanDateBadgeText: { color: colors.gold, fontSize: 12, fontWeight: '800' },
-  clanDateName: { color: colors.ink, fontSize: 13, fontWeight: '800' }, clanDateSolar: { color: colors.muted, fontSize: 11, marginTop: 3 },
   detailCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, padding: 18, marginTop: 16 },
   detailHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 }, detailEyebrow: { color: colors.leaf, fontSize: 10, fontWeight: '800', letterSpacing: 1.2, flex: 1 },
   todayButton: { backgroundColor: colors.mint, paddingHorizontal: 11, paddingVertical: 7, borderRadius: 10 }, todayText: { color: colors.forest, fontSize: 11, fontWeight: '800' },
