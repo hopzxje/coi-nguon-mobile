@@ -11,7 +11,7 @@ import { Avatar } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 
 export default function TreeScreen() {
-  const { data } = useGenealogy();
+  const { data, canEdit } = useGenealogy();
   const params = useLocalSearchParams<{ branch?: string }>();
   const branchId = typeof params.branch === 'string' ? params.branch : undefined;
   const [zoom, setZoom] = useState(.9);
@@ -31,7 +31,7 @@ export default function TreeScreen() {
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <View style={styles.header}>
       <View><Text style={styles.kicker}>DÒNG HỌ · PHẢ HỆ</Text><Text style={styles.title}>Cây phả hệ</Text></View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Thêm thành viên" style={styles.add} onPress={() => router.push('/person/form')}><Ionicons name="add" size={23} color={colors.forest} /></Pressable>
+      {canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm thành viên" style={styles.add} onPress={() => router.push('/person/form')}><Ionicons name="add" size={23} color={colors.forest} /></Pressable>}
     </View>
     <Text style={styles.description}>Toàn cảnh các thế hệ và các chi. Chạm vào một người để xem hồ sơ.</Text>
     <ScrollView horizontal style={styles.filterScroll} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>

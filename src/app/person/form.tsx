@@ -13,7 +13,7 @@ import { colors, spacing } from '@/ui/theme';
 
 export default function PersonFormScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { data, addPerson, updatePerson } = useGenealogy();
+  const { data, addPerson, updatePerson, cloud } = useGenealogy();
   const existing = data.people.find((person) => person.id === id);
   const [inClan, setInClan] = useState(existing?.inClan ?? true);
   const [name, setName] = useState(existing?.name ?? '');
@@ -29,6 +29,7 @@ export default function PersonFormScreen() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerKind, setPickerKind] = useState<'lineage' | 'other' | 'spouse'>('lineage');
   const [pickerQuery, setPickerQuery] = useState('');
+  const [saving, setSaving] = useState(false);
   const relatedId = inClan ? lineageParentId : spouseOfId;
   const related = data.people.find((person) => person.id === relatedId);
   const otherParent = data.people.find((person) => person.id === otherParentId);
@@ -51,12 +52,14 @@ export default function PersonFormScreen() {
     }
   }
 
-  function save() {
+  async function save() {
+    if (saving) return;
     if (!name.trim()) { Alert.alert('Thiếu họ tên', 'Vui lòng nhập họ tên trước khi lưu.'); return; }
     if (!inClan && !spouseOfId) { Alert.alert('Thiếu quan hệ', 'Vui lòng chọn người trong dòng họ là phối ngẫu.'); return; }
     if (birthYear && (!/^\d{1,4}$/.test(birthYear) || Number(birthYear) < 1)) { Alert.alert('Năm sinh chưa hợp lệ', 'Nhập năm bằng chữ số, ví dụ 1985.'); return; }
     if (deathYear && (!/^\d{1,4}$/.test(deathYear) || Number(deathYear) < 1)) { Alert.alert('Năm mất chưa hợp lệ', 'Nhập năm bằng chữ số, ví dụ 2020.'); return; }
     if (birthYear && deathYear && Number(deathYear) < Number(birthYear)) { Alert.alert('Năm chưa hợp lệ', 'Năm mất phải từ năm sinh trở đi.'); return; }
+    if (cloud && !existing && !deathYear && !/^\d{4}$/.test(birthYear)) { Alert.alert('Cần năm sinh', 'Người còn sống cần năm sinh đủ 4 chữ số để tạo tài khoản.'); return; }
     const input: PersonInput = {
       name: name.trim(), gender, birthYear: birthYear.trim(), deathYear: deathYear.trim(),
       hometown: hometown.trim(), biography: biography.trim(), photoUri, inClan,
@@ -64,8 +67,18 @@ export default function PersonFormScreen() {
       otherParentId: inClan ? otherParentId : null,
       spouseOfId: inClan ? null : spouseOfId,
     };
-    if (existing) { updatePerson(existing.id, input); router.replace({ pathname: '/person/[id]', params: { id: existing.id } }); }
-    else { const newId = addPerson(input); router.replace({ pathname: '/person/[id]', params: { id: newId } }); }
+    setSaving(true);
+    try {
+      if (existing) {
+        await updatePerson(existing.id, input);
+        router.replace({ pathname: '/person/[id]', params: { id: existing.id } });
+      } else {
+        const result = await addPerson(input);
+        router.replace({ pathname: '/person/[id]', params: { id: result.id } });
+        if (result.username) Alert.alert('Đã tạo tài khoản', `Tên đăng nhập: ${result.username}\nMật khẩu lần đầu: ${result.temporaryPassword}\nHãy gửi riêng cho thành viên. Mật khẩu phải đổi khi đăng nhập lần đầu.`);
+      }
+    } catch (cause) { Alert.alert('Không lưu được', cause instanceof Error ? cause.message : 'Vui lòng thử lại.'); }
+    finally { setSaving(false); }
   }
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
@@ -81,9 +94,9 @@ export default function PersonFormScreen() {
           <Pressable accessibilityRole="button" accessibilityState={{ selected: !inClan }} onPress={() => { setInClan(false); setLineageParentId(null); setOtherParentId(null); }} style={[styles.mode, !inClan && styles.modeActive]}><Text style={[styles.modeText, !inClan && styles.modeTextActive]}>Người phối ngẫu</Text></Pressable>
         </View>}
 
-        <Pressable accessibilityRole="button" accessibilityLabel="Chọn ảnh hồ sơ" onPress={choosePhoto} style={styles.photoPicker}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Chọn ảnh hồ sơ" disabled={cloud} onPress={choosePhoto} style={styles.photoPicker}>
           {photoUri ? <Image source={{ uri: photoUri }} style={styles.photo} /> : <View style={styles.photoPlaceholder}><Ionicons name="camera-outline" size={25} color={colors.leaf} /></View>}
-          <View style={{ flex: 1 }}><Text style={styles.photoTitle}>{photoUri ? 'Đổi ảnh chân dung' : 'Thêm ảnh chân dung'}</Text><Text style={styles.photoHint}>Chọn ảnh từ thư viện điện thoại</Text></View>
+          <View style={{ flex: 1 }}><Text style={styles.photoTitle}>{cloud ? 'Ảnh hồ sơ chưa đồng bộ' : photoUri ? 'Đổi ảnh chân dung' : 'Thêm ảnh chân dung'}</Text><Text style={styles.photoHint}>{cloud ? 'Sẽ bổ sung ảnh dùng chung sau' : 'Chọn ảnh từ thư viện điện thoại'}</Text></View>
           <Ionicons name="chevron-forward" size={17} color={colors.muted} />
         </Pressable>
 
@@ -98,7 +111,7 @@ export default function PersonFormScreen() {
         {inClan && lineageParentId && <><Text style={styles.label}>MẸ</Text><Pressable accessibilityRole="button" onPress={() => { setPickerKind('other'); setPickerQuery(''); setPickerOpen(true); }} style={styles.selector}><Ionicons name="person-outline" size={19} color={colors.leaf} /><Text style={[styles.selectorText, !otherParent && { color: colors.muted }]}>{otherParent?.name ?? 'Chọn vợ của cha ở trên'}</Text><Ionicons name="chevron-down" size={17} color={colors.muted} /></Pressable><Text style={styles.help}>Tùy chọn. Hãy thêm hồ sơ người vợ trước để chọn tại đây.</Text></>}
         <Text style={styles.label}>TIỂU SỬ / GHI CHÚ</Text>
         <TextInput value={biography} onChangeText={setBiography} placeholder="Ghi lại câu chuyện, kỷ niệm, nguồn tư liệu..." placeholderTextColor={colors.muted} style={[styles.input, styles.bio]} multiline textAlignVertical="top" accessibilityLabel="Tiểu sử và ghi chú" />
-        <ActionButton label={existing ? 'Lưu thay đổi' : 'Thêm vào phả hệ'} icon="checkmark" onPress={save} />
+        <ActionButton label={saving ? 'Đang lưu...' : existing ? 'Lưu thay đổi' : 'Thêm vào phả hệ'} icon="checkmark" onPress={save} />
       </ScrollView>
     </KeyboardAvoidingView>
     <Modal visible={pickerOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setPickerOpen(false)}>

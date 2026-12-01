@@ -1,24 +1,21 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useState } from 'react';
+import { useOptionalAuth } from '@/auth/AuthContext';
+import { cloudConfigured } from '@/auth/supabase';
+import { CloudGenealogyProvider } from './CloudGenealogyContext';
 import { sampleGenealogy } from './sample';
-import { Genealogy, PersonInput } from './types';
+import { Genealogy } from './types';
+import { GenealogyContext, GenealogyContextValue } from './GenealogyContract';
 
 const STORAGE_KEY = 'coi-nguon-genealogy-v1';
 
-type GenealogyContextValue = {
-  data: Genealogy;
-  ready: boolean;
-  storageError: string | null;
-  addPerson: (input: PersonInput) => string;
-  updatePerson: (id: string, input: PersonInput) => void;
-  updateClan: (clanName: string, origin: string) => void;
-  resetSample: () => void;
-  startFresh: () => void;
-};
-
-const GenealogyContext = createContext<GenealogyContextValue | null>(null);
-
 export function GenealogyProvider({ children }: { children: React.ReactNode }) {
+  const auth = useOptionalAuth();
+  if (cloudConfigured && auth) return <CloudGenealogyProvider>{children}</CloudGenealogyProvider>;
+  return <LocalGenealogyProvider>{children}</LocalGenealogyProvider>;
+}
+
+function LocalGenealogyProvider({ children }: { children: React.ReactNode }) {
   const [data, setData] = useState<Genealogy>(sampleGenealogy);
   const [ready, setReady] = useState(false);
   const [storageError, setStorageError] = useState<string | null>(null);
@@ -44,19 +41,20 @@ export function GenealogyProvider({ children }: { children: React.ReactNode }) {
   }, [data, ready]);
 
   const value = useMemo<GenealogyContextValue>(() => ({
-    data, ready, storageError,
-    addPerson: (input) => {
+    data, ready, storageError, cloud: false, account: null, canEdit: true,
+    refresh: async () => {},
+    addPerson: async (input) => {
       const id = `person-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
       setData((current) => ({ ...current, people: [...current.people, { ...input, id }] }));
-      return id;
+      return { id };
     },
-    updatePerson: (id, input) => setData((current) => ({
+    updatePerson: async (id, input) => { setData((current) => ({
       ...current,
       people: current.people.map((person) => person.id === id ? { ...input, id } : person),
-    })),
-    updateClan: (clanName, origin) => setData((current) => ({ ...current, clanName, origin })),
-    resetSample: () => setData(sampleGenealogy),
-    startFresh: () => setData({ clanName: 'Dòng họ của tôi', origin: '', people: [] }),
+    })); },
+    updateClan: async (clanName, origin) => { setData((current) => ({ ...current, clanName, origin })); },
+    resetSample: async () => { setData(sampleGenealogy); },
+    startFresh: async () => { setData({ clanName: 'Dòng họ của tôi', origin: '', people: [] }); },
   }), [data, ready, storageError]);
 
   return <GenealogyContext.Provider value={value}>{children}</GenealogyContext.Provider>;

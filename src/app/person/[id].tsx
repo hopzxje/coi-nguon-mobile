@@ -10,7 +10,7 @@ import { colors, spacing } from '@/ui/theme';
 
 export default function PersonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data } = useGenealogy();
+  const { data, canEdit } = useGenealogy();
   const person = data.people.find((item) => item.id === id);
   if (!person) return <SafeAreaView style={styles.safe}><View style={styles.notFound}><EmptyState icon="person-outline" title="Không tìm thấy hồ sơ" description="Người này có thể đã bị thay đổi trong dữ liệu." /><ActionButton label="Về danh sách" onPress={() => router.replace('/people')} /></View></SafeAreaView>;
   const parent = data.people.find((item) => item.id === person.lineageParentId);
@@ -25,7 +25,7 @@ export default function PersonScreen() {
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <View style={styles.nav}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.navButton} onPress={() => router.back()}><Ionicons name="arrow-back" size={20} color={colors.forest} /></Pressable><Text style={styles.navTitle}>Hồ sơ thành viên</Text><Pressable accessibilityRole="button" accessibilityLabel="Sửa hồ sơ" style={styles.navButton} onPress={() => router.push({ pathname: '/person/form', params: { id: person.id } })}><Ionicons name="create-outline" size={20} color={colors.forest} /></Pressable></View>
+      <View style={styles.nav}><Pressable accessibilityRole="button" accessibilityLabel="Quay lại" style={styles.navButton} onPress={() => router.back()}><Ionicons name="arrow-back" size={20} color={colors.forest} /></Pressable><Text style={styles.navTitle}>Hồ sơ thành viên</Text>{canEdit ? <Pressable accessibilityRole="button" accessibilityLabel="Sửa hồ sơ" style={styles.navButton} onPress={() => router.push({ pathname: '/person/form', params: { id: person.id } })}><Ionicons name="create-outline" size={20} color={colors.forest} /></Pressable> : <View style={styles.navButton} />}</View>
       <View style={styles.profile}>
         <Avatar person={person} size={80} />
         <Text style={styles.role}>{person.inClan ? `THẾ HỆ THỨ ${generation}` : 'NGƯỜI PHỐI NGẪU'}</Text>

@@ -9,7 +9,7 @@ import { ActionButton, Avatar, Eyebrow, SectionTitle } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 
 export default function HomeScreen() {
-  const { data, ready, storageError } = useGenealogy();
+  const { data, ready, storageError, canEdit } = useGenealogy();
   const members = chartMembersOf(data.people);
   const roots = members.filter((person) => !person.lineageParentId);
   const maxGeneration = Math.max(0, ...members.map((person) => generationOf(person, data.people)));
@@ -21,9 +21,9 @@ export default function HomeScreen() {
       <View style={styles.topline}>
         <View style={styles.brandMark}><Ionicons name="leaf-outline" size={22} color={colors.paper} /></View>
         <View style={{ flex: 1 }}><Eyebrow>CỘI NGUỒN</Eyebrow><Text style={styles.greeting}>Gìn giữ mạch nguồn</Text></View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Thêm thành viên" style={styles.topAdd} onPress={() => router.push('/person/form')}>
+        {canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm thành viên" style={styles.topAdd} onPress={() => router.push('/person/form')}>
           <Ionicons name="add" size={24} color={colors.forest} />
-        </Pressable>
+        </Pressable>}
       </View>
 
       <View style={styles.hero}>
@@ -64,7 +64,7 @@ export default function HomeScreen() {
           <Ionicons name="arrow-forward" size={20} color={colors.leaf} />
         </Pressable> : <Text style={styles.hint}>Chưa có thành viên trong phả hệ.</Text>}
       </View>
-      <ActionButton label="Thêm thành viên" icon="person-add-outline" onPress={() => router.push('/person/form')} />
+      {canEdit && <ActionButton label="Thêm thành viên" icon="person-add-outline" onPress={() => router.push('/person/form')} />}
       <Text style={styles.sampleNote}>Dữ liệu hiện tại là ví dụ minh họa. Bạn có thể sửa tên dòng họ và từng hồ sơ.</Text>
     </ScrollView>
   </SafeAreaView>;

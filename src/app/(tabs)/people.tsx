@@ -10,7 +10,7 @@ import { Avatar, EmptyState } from '@/ui/components';
 import { colors, spacing } from '@/ui/theme';
 
 export default function PeopleScreen() {
-  const { data } = useGenealogy();
+  const { data, canEdit } = useGenealogy();
   const [query, setQuery] = useState('');
   const [showSpouses, setShowSpouses] = useState(false);
   const people = useMemo(() => data.people
@@ -20,7 +20,7 @@ export default function PeopleScreen() {
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <View style={styles.header}>
       <View><Text style={styles.kicker}>TRA CỨU DÒNG HỌ</Text><Text style={styles.title}>Thành viên</Text></View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Thêm người" onPress={() => router.push('/person/form')} style={styles.add}><Ionicons name="add" size={23} color={colors.forest} /></Pressable>
+      {canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm người" onPress={() => router.push('/person/form')} style={styles.add}><Ionicons name="add" size={23} color={colors.forest} /></Pressable>}
     </View>
     <View style={styles.search}><Ionicons name="search-outline" size={19} color={colors.muted} /><TextInput style={styles.searchInput} value={query} onChangeText={setQuery} placeholder="Tìm theo tên, không cần dấu..." placeholderTextColor={colors.muted} autoCorrect={false} accessibilityLabel="Tìm thành viên" />{query ? <Pressable accessibilityRole="button" accessibilityLabel="Xóa tìm kiếm" onPress={() => setQuery('')}><Ionicons name="close-circle" size={19} color={colors.muted} /></Pressable> : null}</View>
     <View style={styles.controls}>
