@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { getCanChiYear, solarToLunar } from '@tuquet/lunar';
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useGenealogy } from '@/data/GenealogyContext';
 import { eventDateLabel, eventsForDate } from '@/data/calendarEvents';
@@ -45,12 +45,22 @@ export default function CalendarScreen() {
     });
   }, [month, year]);
 
-  function changeMonth(offset: number) {
+  const changeMonth = useCallback((offset: number) => {
     const next = new Date(year, month + offset, 1);
     setViewMonth(next);
     const day = Math.min(selected.getDate(), new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate());
     setSelected(new Date(next.getFullYear(), next.getMonth(), day));
-  }
+  }, [month, selected, year]);
+
+  const monthSwipe = useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: (_, gesture) =>
+      gesture.numberActiveTouches === 1 && Math.abs(gesture.dx) > 18 && Math.abs(gesture.dx) > Math.abs(gesture.dy) * 1.3,
+    onPanResponderRelease: (_, gesture) => {
+      if (Math.abs(gesture.dx) >= 55 || (Math.abs(gesture.dx) >= 30 && Math.abs(gesture.vx) > 0.35)) {
+        changeMonth(gesture.dx < 0 ? 1 : -1);
+      }
+    },
+  }), [changeMonth]);
 
   function openEditor(event?: CalendarEvent) {
     setEditing(event);
@@ -61,9 +71,9 @@ export default function CalendarScreen() {
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text style={styles.kicker}>CỘI NGUỒN · LỊCH VIỆT</Text>
       <View style={styles.titleRow}><Text style={styles.title}>Lịch âm dương</Text>{canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm sự kiện lịch" onPress={() => openEditor()} style={styles.addButton}><Ionicons name="add" size={22} color={colors.forest} /></Pressable>}</View>
-      <Text style={styles.description}>Theo dõi ngày dương và ngày âm Việt Nam trên cùng một lịch.</Text>
+      <Text style={styles.description}>Theo dõi ngày dương và ngày âm Việt Nam trên cùng một lịch. Vuốt ngang để đổi tháng.</Text>
 
-      <View style={styles.calendarCard}>
+      <View style={styles.calendarCard} {...monthSwipe.panHandlers}>
         <View style={styles.monthBar}>
           <Pressable accessibilityRole="button" accessibilityLabel="Tháng trước" onPress={() => changeMonth(-1)} style={styles.arrow}><Ionicons name="chevron-back" size={20} color={colors.forest} /></Pressable>
           <View style={styles.monthTitleWrap}><Text style={styles.monthTitle}>Tháng {month + 1}, {year}</Text><Text style={styles.monthSubtitle}>DƯƠNG LỊCH</Text></View>
