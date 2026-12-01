@@ -15,7 +15,6 @@ export default function AccountScreen() {
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text style={styles.kicker}>CỘI NGUỒN</Text>
       <Text style={styles.title}>Tài khoản</Text>
-      <Text style={styles.description}>Thông tin đăng nhập và hồ sơ của bạn.</Text>
       <View style={styles.card}>
         <View style={styles.avatar}><Ionicons name="person-outline" size={27} color={colors.forest} /></View>
         <Text style={styles.name}>{myPerson?.name ?? account?.username ?? 'Dữ liệu trên thiết bị'}</Text>
@@ -41,8 +40,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background }, content: { paddingHorizontal: spacing.page, paddingTop: 18, paddingBottom: 36 },
   kicker: { color: colors.leaf, fontSize: 11, fontWeight: '800', letterSpacing: 1.8 },
   title: { color: colors.ink, fontSize: 29, fontWeight: '800', marginTop: 6 },
-  description: { color: colors.muted, fontSize: 13, lineHeight: 19, marginTop: 8, marginBottom: 24 },
-  card: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 20, marginBottom: 17 },
+  card: { backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 20, marginTop: 24, marginBottom: 17 },
   avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
   name: { color: colors.ink, fontSize: 18, fontWeight: '800', marginTop: 14 },
   role: { color: colors.leaf, fontSize: 12, fontWeight: '700', marginTop: 4 },

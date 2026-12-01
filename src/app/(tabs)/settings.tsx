@@ -23,7 +23,7 @@ export default function SettingsScreen() {
 
   return <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <Text style={styles.kicker}>QUẢN TRỊ GIA PHẢ</Text><Text style={styles.title}>Cấu hình</Text><Text style={styles.description}>Thông tin dòng họ và lịch nhắc cho mọi thành viên.</Text>
+      <Text style={styles.kicker}>QUẢN TRỊ GIA PHẢ</Text><Text style={styles.title}>Cấu hình</Text>
       <View style={styles.section}><SectionTitle title="Dòng họ của bạn" />
         <View style={styles.card}>
           <Text style={styles.label}>TÊN DÒNG HỌ</Text><TextInput editable={canEdit} value={clanName} onChangeText={setClanName} placeholder="Ví dụ: Dòng họ Nguyễn" placeholderTextColor={colors.muted} style={styles.input} accessibilityLabel="Tên dòng họ" />
@@ -91,7 +91,7 @@ function ReminderTimeEditor({ savedTime, onSave }: { savedTime: ReminderTime; on
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background }, content: { paddingHorizontal: spacing.page, paddingTop: 20, paddingBottom: 40 },
-  kicker: { color: colors.leaf, fontSize: 11, fontWeight: '800', letterSpacing: 1.6 }, title: { color: colors.ink, fontSize: 28, fontWeight: '800', marginTop: 7 }, description: { color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 7 },
+  kicker: { color: colors.leaf, fontSize: 11, fontWeight: '800', letterSpacing: 1.6 }, title: { color: colors.ink, fontSize: 28, fontWeight: '800', marginTop: 7 },
   section: { marginTop: 28 }, card: { backgroundColor: colors.paper, borderRadius: 18, borderWidth: 1, borderColor: colors.line, padding: 18 },
   label: { color: colors.leaf, fontSize: 10, fontWeight: '800', letterSpacing: 1.2, marginBottom: 8 },
   input: { backgroundColor: colors.background, borderRadius: 12, borderWidth: 1, borderColor: colors.line, minHeight: 50, paddingHorizontal: 14, color: colors.ink, fontSize: 15, marginBottom: 18 },

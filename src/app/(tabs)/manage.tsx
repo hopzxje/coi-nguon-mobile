@@ -14,7 +14,6 @@ export default function ManageScreen() {
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text style={styles.kicker}>QUẢN TRỊ GIA PHẢ</Text>
       <Text style={styles.title}>Thêm người</Text>
-      <Text style={styles.description}>Ghi thêm thành viên và người phối ngẫu vào phả hệ.</Text>
       <View style={styles.hero}>
         <View style={styles.heroTop}>
           <View style={styles.heroIcon}><Ionicons name="people-outline" size={26} color={colors.forest} /></View>
@@ -53,8 +52,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.page, paddingTop: 20, paddingBottom: 40 },
   kicker: { color: colors.leaf, fontSize: 11, fontWeight: '800', letterSpacing: 1.6 },
   title: { color: colors.ink, fontSize: 28, fontWeight: '800', marginTop: 7 },
-  description: { color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 7, marginBottom: 24 },
-  hero: { backgroundColor: colors.forest, borderRadius: 22, padding: 20 },
+  hero: { backgroundColor: colors.forest, borderRadius: 22, padding: 20, marginTop: 24 },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   heroIcon: { width: 48, height: 48, borderRadius: 15, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
   heroCount: { color: '#D7E6DA', fontSize: 12, fontWeight: '700', marginTop: 4 },

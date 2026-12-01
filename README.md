@@ -9,20 +9,20 @@ npm install
 npx expo start
 ```
 
-Mở Expo Go trên điện thoại và quét mã QR. Máy tính và điện thoại cần cùng mạng. Dự án có `.env.local` trỏ tới Supabase của Cội Nguồn. Bảng, hai Edge Functions và tài khoản admin đã được khởi tạo.
+Mở Expo Go trên điện thoại và quét mã QR. Máy tính và điện thoại cần cùng mạng. Dự án có `.env.local` trỏ tới Supabase của Cội Nguồn. Bảng, các Edge Functions và tài khoản admin cần được triển khai trên Supabase.
 
 ## Đăng nhập và Supabase
 
 - Tên đăng nhập thành viên: họ tên không dấu, viết liền với năm sinh (ví dụ `nguyenvanminh1985`). Nếu trùng, hệ thống thêm `2`, `3`... ở cuối.
 - Admin đăng nhập bằng email đã tạo trong Supabase và mật khẩu riêng do admin đặt.
 - Mật khẩu nhập lần đầu là năm sinh gồm 4 chữ số; ứng dụng buộc đổi mật khẩu ngay sau khi đăng nhập. Mật khẩu năm sinh dễ đoán, nên admin chỉ cấp riêng cho thành viên và yêu cầu họ đổi ngay.
-- Admin thêm người còn sống để tạo hồ sơ và tài khoản cùng lúc. Chỉ admin sửa gia phả; thành viên xem.
+- Admin thêm người còn sống để tạo hồ sơ và tài khoản cùng lúc. Admin xem được cây phả hệ và quản lý tài khoản: tìm thành viên, xem trạng thái, đặt lại mật khẩu tạm theo năm sinh. Chỉ admin sửa gia phả; thành viên xem.
 - Thay đổi gia phả và lịch được đẩy realtime đến thành viên đang mở app. Bảng `clan_state` cần nằm trong publication `supabase_realtime` như `schema.sql`.
 - `.env.local` chỉ chứa URL và khóa publishable. Không đặt secret hoặc service role key trong ứng dụng.
 
 Khởi tạo Supabase project `aruqfkxzevrmovgmkwwm`:
 
-1. Schema từ [schema.sql](supabase/schema.sql) và hai Edge Functions `create-member`, `change-password` đã triển khai lên project. Các hàm dùng biến môi trường do Supabase cấp: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
+1. Chạy schema từ [schema.sql](supabase/schema.sql) và triển khai ba Edge Functions `create-member`, `change-password`, `manage-accounts` lên project. Các hàm dùng biến môi trường do Supabase cấp: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`.
 2. Tài khoản admin đã được tạo và liên kết với gia phả. Nếu dựng project khác, tạo người dùng admin trong Authentication > Users với mật khẩu mạnh và bật Auto confirm user.
 3. Với project khác, thay email trong [bootstrap-admin.sql](supabase/bootstrap-admin.sql) rồi chạy SQL Editor để liên kết admin với gia phả. Sau đó đăng nhập trong app bằng email admin và mật khẩu vừa tạo.
 4. Khởi động lại `npx expo start --clear` sau khi đổi `.env.local`.
@@ -54,6 +54,7 @@ npx eas-cli@latest build --platform ios --profile production
 - Hồ sơ với ảnh, năm sinh/mất, quê quán, tiểu sử và quan hệ gia đình.
 - Thêm/sửa người trong họ, người phối ngẫu và cha mẹ.
 - Đăng nhập, quyền admin/thành viên và lưu gia phả dùng chung qua Supabase khi cấu hình xong.
+- Admin xem cây phả hệ và quản lý tài khoản thành viên. Tính năng đặt lại mật khẩu yêu cầu Edge Function `manage-accounts` đã triển khai.
 
 ## Giới hạn hiện tại
 

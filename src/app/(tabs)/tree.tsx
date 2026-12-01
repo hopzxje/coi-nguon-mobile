@@ -33,7 +33,6 @@ export default function TreeScreen() {
       <View><Text style={styles.kicker}>DÒNG HỌ · PHẢ HỆ</Text><Text style={styles.title}>Cây phả hệ</Text></View>
       {canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm thành viên" style={styles.add} onPress={() => router.push('/person/form')}><Ionicons name="add" size={23} color={colors.forest} /></Pressable>}
     </View>
-    <Text style={styles.description}>Toàn cảnh các thế hệ và các chi. Chạm vào một người để xem hồ sơ.</Text>
     <ScrollView horizontal style={styles.filterScroll} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
       <Filter label="Toàn dòng họ" selected={!branchId} onPress={() => { setSelectedGeneration(null); router.setParams({ branch: '' }); }} />
       {branches.map((person, index) => <Filter key={person.id} label={`Chi ${index + 1} · ${person.name}`} selected={branchId === person.id} onPress={() => { setSelectedGeneration(null); router.setParams({ branch: person.id }); }} />)}
@@ -114,7 +113,6 @@ const styles = StyleSheet.create({
   kicker: { color: colors.leaf, fontSize: 11, fontWeight: '800', letterSpacing: 1.8 },
   title: { color: colors.ink, fontSize: 29, fontWeight: '800', letterSpacing: -.7, marginTop: 6 },
   add: { width: 43, height: 43, borderRadius: 14, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
-  description: { color: colors.muted, marginHorizontal: spacing.page, marginTop: 9, fontSize: 13, lineHeight: 19 },
   filters: { paddingHorizontal: spacing.page, gap: 8, paddingTop: 11, paddingBottom: 11 },
   filterScroll: { height: 58, flexGrow: 0, flexShrink: 0 },
   filter: { borderRadius: 12, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.paper, paddingHorizontal: 14, paddingVertical: 9 },

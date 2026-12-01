@@ -17,14 +17,15 @@ export default function TabsLayout() {
   }}>
     <Tabs.Protected guard={!isAdmin} redirectTo="/manage">
       <Tabs.Screen name="index" options={{ title: 'Tổng quan', tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={typeof color === 'string' ? color : colors.muted} /> }} />
-      <Tabs.Screen name="tree" options={{ title: 'Phả hệ', tabBarIcon: ({ color, size }) => <Ionicons name="git-network-outline" size={size} color={typeof color === 'string' ? color : colors.muted} /> }} />
       <Tabs.Screen name="people" options={{ title: 'Thành viên', tabBarIcon: ({ color, size }) => <Ionicons name="people-outline" size={size} color={typeof color === 'string' ? color : colors.muted} /> }} />
     </Tabs.Protected>
+    <Tabs.Screen name="tree" options={{ title: 'Phả hệ', tabBarIcon: ({ color, size }) => <Ionicons name="git-network-outline" size={size} color={typeof color === 'string' ? color : colors.muted} /> }} />
     <Tabs.Protected guard={cloud && !isAdmin} redirectTo="/">
       <Tabs.Screen name="account" options={{ title: 'Tài khoản', tabBarIcon: ({ color, size }) => <Ionicons name="person-circle-outline" size={size} color={typeof color === 'string' ? color : colors.muted} /> }} />
     </Tabs.Protected>
     <Tabs.Protected guard={isAdmin} redirectTo="/">
       <Tabs.Screen name="manage" options={{ title: 'Thêm người', tabBarIcon: ({ color, size }) => <Ionicons name="person-add-outline" size={size} color={typeof color === 'string' ? color : colors.muted} /> }} />
+      <Tabs.Screen name="accounts" options={{ title: 'Tài khoản', tabBarIcon: ({ color, size }) => <Ionicons name="key-outline" size={size} color={typeof color === 'string' ? color : colors.muted} /> }} />
     </Tabs.Protected>
     <Tabs.Screen name="calendar" options={{ title: 'Lịch', tabBarIcon: ({ color, size }) => <Ionicons name="calendar-outline" size={size} color={typeof color === 'string' ? color : colors.muted} /> }} />
     <Tabs.Protected guard={isAdmin || !cloud} redirectTo="/">

@@ -74,7 +74,6 @@ export default function CalendarScreen() {
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text style={styles.kicker}>CỘI NGUỒN · LỊCH VIỆT</Text>
       <View style={styles.titleRow}><Text style={styles.title}>Lịch âm dương</Text>{canEdit && <Pressable accessibilityRole="button" accessibilityLabel="Thêm sự kiện lịch" onPress={() => openEditor()} style={styles.addButton}><Ionicons name="add" size={22} color={colors.forest} /></Pressable>}</View>
-      <Text style={styles.description}>Ngày dương và ngày âm Việt Nam trong cùng một lịch.</Text>
 
       <View style={styles.calendarCard} {...monthSwipe.panHandlers}>
         <View style={styles.monthBar}>
@@ -144,8 +143,7 @@ const styles = StyleSheet.create({
   title: { color: colors.ink, fontSize: 28, fontWeight: '800', letterSpacing: -.7, marginTop: 7 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   addButton: { width: 44, height: 44, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.mint },
-  description: { color: colors.muted, fontSize: 14, lineHeight: 21, marginTop: 7, marginBottom: 22 },
-  calendarCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 10, paddingTop: 14, paddingBottom: 15 },
+  calendarCard: { backgroundColor: colors.paper, borderRadius: 20, borderWidth: 1, borderColor: colors.line, paddingHorizontal: 10, paddingTop: 14, paddingBottom: 15, marginTop: 24 },
   monthBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16, paddingHorizontal: 4 },
   arrow: { width: 44, height: 44, borderRadius: 13, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' },
   monthTitleWrap: { alignItems: 'center' }, monthTitle: { color: colors.ink, fontSize: 18, fontWeight: '800' },
